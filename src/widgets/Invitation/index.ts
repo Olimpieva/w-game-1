@@ -1,1 +1,1 @@
-export { Invitation } from "./Invitation";
+export { Invitation, type InvitationDialog } from "./Invitation";

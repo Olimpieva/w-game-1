@@ -5,6 +5,10 @@
   width: 61px;
 }
 
+.address {
+  font-size: min(16px, 4.5vw);
+}
+
 .schedule {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

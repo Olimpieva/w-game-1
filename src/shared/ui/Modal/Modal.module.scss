@@ -33,6 +33,17 @@
 
   h2:only-child {
     padding-inline: layout.$xxl;
+    font-size: clamp(26px, 9vw, 40px);
+  }
+}
+
+@media (max-width: 360px), (max-height: 600px) {
+  .content {
+    padding: layout.$lg;
+  }
+
+  .header {
+    margin-bottom: layout.$md;
   }
 }
 

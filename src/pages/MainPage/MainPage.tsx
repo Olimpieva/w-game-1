@@ -1,17 +1,22 @@
 import { useState } from "react";
 
-import { Invitation, WeddingGame } from "widgets";
+import { Invitation, useGameLoop, WeddingGame, type InvitationDialog } from "widgets";
 
 import css from "./MainPage.module.scss";
 
 export const MainPage = () => {
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [dialog, setDialog] = useState<InvitationDialog>(null);
+  const game = useGameLoop(dialog !== null);
 
   return (
     <main className={css.page}>
       <div className={css.frame}>
-        <Invitation open={detailsOpen} onOpenChange={setDetailsOpen} />
-        <WeddingGame paused={detailsOpen} />
+        <Invitation
+          checkpoint={game.progress.checkpoint}
+          dialog={dialog}
+          onDialogChange={setDialog}
+        />
+        <WeddingGame {...game} />
       </div>
     </main>
   );

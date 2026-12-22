@@ -1,15 +1,22 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { loadImages, type Images } from "../scene/images";
 import { renderScene } from "../scene/render";
-import type { Input, Player } from "../WeddingGame.types";
+import type { Player } from "../WeddingGame.types";
 import { advance, createPlayer, getStage } from "../WeddingGame.utils";
+import { useMovement } from "./useMovement";
 
 const createFrame = () => ({ player: createPlayer(), time: 0 });
 
-const getProgress = ({ x, collected }: Player) => ({ stage: getStage(x), collected });
+const getProgress = ({ x, lastReward, collected }: Player, archVisible = false) =>
+  ({
+    stage: getStage(x),
+    checkpoint: archVisible ? "wedding" : (lastReward ?? "start"),
+    collected,
+  }) as const;
 
-export const useGameLoop = (inputRef: RefObject<Input>, paused: boolean) => {
+export const useGameLoop = (paused: boolean) => {
+  const { inputRef, bind } = useMovement(paused);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef(createFrame());
 
@@ -53,13 +60,24 @@ export const useGameLoop = (inputRef: RefObject<Input>, paused: boolean) => {
     let height = 0;
     let raf = 0;
     let previous = 0;
+    let lastProgress: ReturnType<typeof getProgress> | undefined;
 
     const draw = () => {
       if (!width || !height) return;
 
       const { player, time } = frameRef.current;
 
-      renderScene(ctx, images, player, width, height, time, motion.matches);
+      const archVisible = renderScene(ctx, images, player, width, height, time, motion.matches);
+      const next = getProgress(player, archVisible);
+
+      if (
+        next.stage !== lastProgress?.stage ||
+        next.checkpoint !== lastProgress.checkpoint ||
+        next.collected !== lastProgress.collected
+      ) {
+        lastProgress = next;
+        setProgress(next);
+      }
     };
 
     const resize = () => {
@@ -87,16 +105,7 @@ export const useGameLoop = (inputRef: RefObject<Input>, paused: boolean) => {
       previous = timestamp;
       state.time += dt;
 
-      const next = advance(state.player, controls, dt, state.time);
-
-      if (
-        state.player.collected !== next.collected ||
-        getStage(state.player.x) !== getStage(next.x)
-      ) {
-        setProgress(getProgress(next));
-      }
-
-      state.player = next;
+      state.player = advance(state.player, controls, dt, state.time);
       controls.step = Math.sign(controls.step) * Math.max(0, Math.abs(controls.step) - dt);
 
       draw();
@@ -115,15 +124,10 @@ export const useGameLoop = (inputRef: RefObject<Input>, paused: boolean) => {
     };
   }, [inputRef, images, paused]);
 
-  const replay = () => {
-    frameRef.current = createFrame();
-    setProgress(getProgress(frameRef.current.player));
-  };
-
   const retry = () => {
     setFailed(false);
     setAttempt(value => value + 1);
   };
 
-  return { canvasRef, progress, failed, replay, retry };
+  return { canvasRef, progress, bind, failed, retry };
 };

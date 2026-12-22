@@ -8,7 +8,7 @@ export const PAVEMENT_TOP = 611;
 const PIXEL = 4;
 const TILE_WIDTH = 36;
 
-export const createPavement = (light: "day" | "sunset") => {
+export const createPavement = (light: "day" | "sunset" | "dusk" | "night") => {
   const strip = document.createElement("canvas");
 
   strip.width = Math.ceil(ROUTE.width / PIXEL);

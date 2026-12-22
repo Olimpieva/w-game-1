@@ -1,6 +1,8 @@
+import type { GameLocation } from "./WeddingGame.config";
+
 export type Direction = -1 | 1;
 
-export type Outfit = "preschooler" | "schoolboy" | "karateka" | "student" | "graduate";
+export type Outfit = "preschooler" | "schoolboy" | "karateka" | "student" | "graduate" | "groom";
 
 export type Input = {
   held: Direction | 0;
@@ -12,6 +14,7 @@ export type Player = {
   facing: Direction;
   stride: number;
   moving: boolean;
+  lastReward: GameLocation["reward"] | null;
   collected: number;
   pickupTime: number | null;
 };
