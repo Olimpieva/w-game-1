@@ -11,7 +11,7 @@ type Props = ComponentProps<"button"> & {
 export const PixelButton = ({ children, tone = "cream", pressed, className, ...props }: Props) => (
   <button
     type="button"
-    className={cn(css.button, css[tone], pressed && css.down, className)}
+    className={cn("font-pixel", css.button, css[tone], pressed && css.down, className)}
     {...props}
   >
     <span className={css.face}>{children}</span>

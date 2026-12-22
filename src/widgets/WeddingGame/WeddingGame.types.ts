@@ -1,5 +1,7 @@
 export type Direction = -1 | 1;
 
+export type Outfit = "schoolboy" | "karateka" | "student" | "graduate";
+
 export type Input = {
   held: Direction | 0;
   step: number;
@@ -10,6 +12,6 @@ export type Player = {
   facing: Direction;
   stride: number;
   moving: boolean;
-  graduated: boolean;
+  collected: number;
   pickupTime: number | null;
 };

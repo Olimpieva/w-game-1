@@ -14,6 +14,12 @@
   @include typography.BodyText;
 }
 
+.text-label {
+  @include typography.Label;
+
+  color: colors.$ink;
+}
+
 .text-hint {
   font-size: typography.$fontSizeHint;
   line-height: 1.5;

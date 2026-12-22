@@ -9,7 +9,7 @@ type Props = ComponentProps<"input"> & {
 };
 
 export const Choice = ({ children, className, ...props }: Props) => (
-  <label className={css.choice}>
+  <label className={cn("row text-label text-left", css.choice)}>
     <input {...props} className={cn(css.input, className)} />
     {children}
   </label>

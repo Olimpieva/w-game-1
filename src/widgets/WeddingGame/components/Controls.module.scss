@@ -21,15 +21,8 @@
   padding-top: layout.unit(3);
 }
 
-.progress,
-.arrows {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0;
-}
-
 .progress {
+  justify-content: space-between;
   padding: 0 2%;
   list-style: none;
   position: relative;
@@ -90,6 +83,9 @@
 }
 
 .arrows {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 3%;
   height: 100%;
 

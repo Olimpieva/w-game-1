@@ -1,10 +1,43 @@
-import campus from "assets/game/campus.png";
+import university from "assets/game/campus.png";
+import daylight from "assets/game/daylight.png";
+import karate from "assets/game/dojo.png";
 import hero from "assets/game/hero.png";
+import karateka from "assets/game/karateka.png";
+import school from "assets/game/school.png";
+import schoolboy from "assets/game/schoolboy.png";
 import sign from "assets/game/sign.png";
-import sky from "assets/game/sky.png";
+import sunset from "assets/game/sky.png";
+import book from "assets/ui/book.png";
 import cloud from "assets/ui/cloud.png";
 import diploma from "assets/ui/diploma.png";
+import medal from "assets/ui/medal.png";
 import spark from "assets/ui/spark.png";
+
+import { createPavement } from "./pavement";
+
+const sources = {
+  university,
+  daylight,
+  karate,
+  hero,
+  karateka,
+  school,
+  schoolboy,
+  sign,
+  sunset,
+  book,
+  cloud,
+  diploma,
+  medal,
+  spark,
+};
+
+type Sprites = Record<keyof typeof sources, HTMLImageElement>;
+
+export type Images = Sprites & {
+  pavement: HTMLCanvasElement;
+  sunsetPavement: HTMLCanvasElement;
+};
 
 const load = async (url: string) => {
   const img = new Image();
@@ -15,12 +48,14 @@ const load = async (url: string) => {
   return img;
 };
 
-export const loadImages = async () => {
-  const [background, character, board, sunset, cloudImage, scroll, star] = await Promise.all(
-    [campus, hero, sign, sky, cloud, diploma, spark].map(load),
+export const loadImages = async (): Promise<Images> => {
+  const images = await Promise.all(
+    Object.entries(sources).map(async ([name, url]) => [name, await load(url)] as const),
   );
 
-  return { background, character, board, sunset, cloudImage, scroll, star };
+  return {
+    ...(Object.fromEntries(images) as Sprites),
+    pavement: createPavement("day"),
+    sunsetPavement: createPavement("sunset"),
+  };
 };
-
-export type Images = Awaited<ReturnType<typeof loadImages>>;

@@ -1,17 +1,32 @@
+import { weddingData } from "config/wedding";
+
 import { Controls } from "./components/Controls";
 import { useGameLoop } from "./hooks/useGameLoop";
 import { useMovement } from "./hooks/useMovement";
 
 import css from "./WeddingGame.module.scss";
 
+const { guests } = weddingData.schedule;
+
+const signs = {
+  school: `Дресс-код. ${weddingData.dressCode}`,
+  karate: `Дата свадьбы. ${weddingData.date}`,
+  university: `${guests.title} в ${guests.time}`,
+};
+
 export const WeddingGame = ({ paused }: { paused: boolean }) => {
   const { inputRef, bind } = useMovement(paused);
-  const { canvasRef, graduated } = useGameLoop(inputRef, paused);
+  const { canvasRef, progress } = useGameLoop(inputRef, paused);
 
   return (
-    <section className={css.game} aria-label="Университет">
-      <canvas className={css.scene} ref={canvasRef} />
-      <Controls bind={bind} graduated={graduated} />
+    <section className={css.game} aria-label={progress.stage.title}>
+      <canvas
+        className={css.scene}
+        ref={canvasRef}
+        role="img"
+        aria-label={signs[progress.stage.id]}
+      />
+      <Controls bind={bind} progress={progress} />
     </section>
   );
 };

@@ -3,6 +3,7 @@ export const weddingData = {
   date: "14.08.2027",
   venue: "Мексиканский ресторан «Pancho Villa»",
   address: "ул. Большая Якиманка, д. 52",
+  dressCode: "Красный, фиолетовый, оранжевый, зелёный",
   schedule: {
     guests: { time: "16:00", title: "Сбор гостей" },
     ceremony: { time: "16:30", title: "Церемония" },

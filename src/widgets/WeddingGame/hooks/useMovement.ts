@@ -7,7 +7,7 @@ import {
   type PointerEvent,
 } from "react";
 
-import { CAMPUS } from "../WeddingGame.config";
+import { ROUTE } from "../WeddingGame.config";
 import type { Direction, Input } from "../WeddingGame.types";
 
 type InputSource = number | string;
@@ -35,7 +35,7 @@ export const useMovement = (paused: boolean) => {
   const begin = (direction: Direction, source: InputSource) => {
     if (paused || inputRef.current.source !== null) return;
 
-    inputRef.current = { held: direction, step: direction * CAMPUS.tapSeconds, source };
+    inputRef.current = { held: direction, step: direction * ROUTE.tapSeconds, source };
     setPressed(direction);
   };
 
@@ -96,7 +96,7 @@ export const useMovement = (paused: boolean) => {
     onLostPointerCapture: cancelPointer,
     onContextMenu: (event: MouseEvent) => event.preventDefault(),
     onClick: (event: MouseEvent) => {
-      if (event.detail === 0 && !paused) inputRef.current.step = direction * CAMPUS.tapSeconds;
+      if (event.detail === 0 && !paused) inputRef.current.step = direction * ROUTE.tapSeconds;
     },
   });
 

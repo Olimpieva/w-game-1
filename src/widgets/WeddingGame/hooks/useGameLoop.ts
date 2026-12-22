@@ -2,17 +2,19 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 
 import { loadImages, type Images } from "../scene/images";
 import { renderScene } from "../scene/render";
-import type { Input } from "../WeddingGame.types";
-import { advance, createPlayer } from "../WeddingGame.utils";
+import type { Input, Player } from "../WeddingGame.types";
+import { advance, createPlayer, getStage } from "../WeddingGame.utils";
 
 const createFrame = () => ({ player: createPlayer(), time: 0 });
+
+const getProgress = ({ x, collected }: Player) => ({ stage: getStage(x), collected });
 
 export const useGameLoop = (inputRef: RefObject<Input>, paused: boolean) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef(createFrame());
 
   const [images, setImages] = useState<Images | null>(null);
-  const [graduated, setGraduated] = useState(false);
+  const [progress, setProgress] = useState(() => getProgress(createPlayer()));
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -87,7 +89,12 @@ export const useGameLoop = (inputRef: RefObject<Input>, paused: boolean) => {
 
       const next = advance(state.player, controls, dt, state.time);
 
-      if (!state.player.graduated && next.graduated) setGraduated(true);
+      if (
+        state.player.collected !== next.collected ||
+        getStage(state.player.x) !== getStage(next.x)
+      ) {
+        setProgress(getProgress(next));
+      }
 
       state.player = next;
       controls.step = Math.sign(controls.step) * Math.max(0, Math.abs(controls.step) - dt);
@@ -110,7 +117,7 @@ export const useGameLoop = (inputRef: RefObject<Input>, paused: boolean) => {
 
   const replay = () => {
     frameRef.current = createFrame();
-    setGraduated(false);
+    setProgress(getProgress(frameRef.current.player));
   };
 
   const retry = () => {
@@ -118,5 +125,5 @@ export const useGameLoop = (inputRef: RefObject<Input>, paused: boolean) => {
     setAttempt(value => value + 1);
   };
 
-  return { canvasRef, graduated, failed, replay, retry };
+  return { canvasRef, progress, failed, replay, retry };
 };
