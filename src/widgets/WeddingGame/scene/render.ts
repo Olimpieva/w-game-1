@@ -1,66 +1,26 @@
-import { weddingData } from "config/wedding";
-
-import { CAMPUS } from "../WeddingGame.config";
+import { ROUTE, SCHOOL, UNIVERSITY } from "../WeddingGame.config";
 import type { Player } from "../WeddingGame.types";
-import { getCamera } from "../WeddingGame.utils";
+import { getCamera, getSunset } from "../WeddingGame.utils";
 import type { Images } from "./images";
+import { PAVEMENT_TOP } from "./pavement";
+import { drawSign } from "./signs";
 
 import tokens from "shared/styles/tokens.module.scss";
 
 type Context = CanvasRenderingContext2D;
 
-const drawSign = (
-  ctx: Context,
-  images: Images,
-  x: number,
-  y: number,
-  size: number,
-  time: number,
-) => {
-  const { time: start, title } = weddingData.schedule.ceremony;
-
-  ctx.save();
-  ctx.translate(Math.round(x), Math.round(y));
-  ctx.scale(size / 180, size / 180);
-
-  ctx.shadowColor = tokens.signGlow;
-  ctx.shadowBlur = 12;
-  ctx.drawImage(images.board, -90, -165, 180, 165);
-
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = tokens.signInk;
-  ctx.strokeStyle = ctx.fillStyle;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-
-  ctx.font = `26px ${tokens.pixelFont}`;
-  ctx.lineWidth = 1.5;
-  ctx.strokeText(start, 0, -99, 140);
-  ctx.fillText(start, 0, -99, 140);
-
-  ctx.font = `18px ${tokens.pixelFont}`;
-  ctx.lineWidth = 0.65;
-  ctx.strokeText(title, 0, -70, 140);
-  ctx.fillText(title, 0, -70, 140);
-
-  ctx.globalAlpha = 0.8 + 0.2 * Math.sin(time * 4);
-  ctx.drawImage(images.star, -89, -164, 16, 16);
-  ctx.drawImage(images.star, -100, -146, 12, 12);
-  ctx.drawImage(images.star, 83, -56, 16, 16);
-
-  ctx.restore();
-};
-
 const drawHero = (
   ctx: Context,
-  image: HTMLImageElement,
+  images: Images,
   player: Player,
   x: number,
   y: number,
-  height: number,
+  size: number,
 ) => {
-  const frame = player.moving ? Math.floor(player.stride / 35) % 4 : 0;
+  const child = player.outfit === "schoolboy";
+  const height = child ? Math.round(size * 0.81) : size;
   const width = Math.round(height * 0.625);
+  const frame = player.moving ? Math.floor(player.stride / 35) % 4 : 1;
 
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
@@ -70,9 +30,9 @@ const drawHero = (
   ctx.fillRect(-width * 0.53, -height * 0.018, width * 1.06, height * 0.028);
 
   ctx.drawImage(
-    image,
+    child ? images.schoolboy : images.hero,
     frame * 200,
-    player.graduated ? 320 : 0,
+    player.outfit === "graduate" ? 320 : 0,
     200,
     320,
     -width / 2,
@@ -84,31 +44,74 @@ const drawHero = (
   ctx.restore();
 };
 
+const drawTransition = (
+  ctx: Context,
+  day: CanvasImageSource,
+  evening: CanvasImageSource,
+  sunset: number,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+) => {
+  if (sunset < 1) ctx.drawImage(day, x, y, width, height);
+
+  if (sunset > 0) {
+    ctx.globalAlpha = sunset;
+    ctx.drawImage(evening, x, y, width, height);
+    ctx.globalAlpha = 1;
+  }
+};
+
 const drawSky = (
   ctx: Context,
   images: Images,
   width: number,
-  top: number,
+  height: number,
   clock: number,
   camera: number,
+  sunset: number,
 ) => {
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(images.sunset, 0, 0, width, top + 1);
+  drawTransition(ctx, images.daylight, images.sunset, sunset, 0, 0, width, height);
   ctx.imageSmoothingEnabled = false;
 
+  const top = height / 2;
   const w = Math.min(width * 0.32, top * 0.56);
   const drift = w * 0.09 * Math.sin(clock * 0.3) - camera * 0.018;
 
-  ctx.drawImage(images.cloudImage, -w * 0.42 + drift, top * 0.14, w * 0.83, w * 0.31);
-  ctx.drawImage(images.cloudImage, drift - w * 0.18, top * 0.81, w, w * 0.4);
+  ctx.drawImage(images.cloud, -w * 0.42 + drift, top * 0.14, w * 0.83, w * 0.31);
+  ctx.drawImage(images.cloud, drift - w * 0.18, top * 0.81, w, w * 0.4);
 
   ctx.save();
   ctx.translate(width, 0);
   ctx.scale(-1, 1);
-  ctx.drawImage(images.cloudImage, -w * 0.36 - drift, top * 0.1, w, w * 0.36);
-  ctx.drawImage(images.cloudImage, -w * 0.32 - drift, top * 0.8, w * 0.83, w * 0.31);
-
+  ctx.drawImage(images.cloud, -w * 0.36 - drift, top * 0.1, w, w * 0.36);
+  ctx.drawImage(images.cloud, -w * 0.32 - drift, top * 0.8, w * 0.83, w * 0.31);
   ctx.restore();
+};
+
+const drawReward = (
+  ctx: Context,
+  images: Images,
+  reward: "book" | "diploma",
+  x: number,
+  baseline: number,
+  heroSize: number,
+  time: number,
+) => {
+  const y = baseline - heroSize * (0.56 + 0.022 * Math.sin(time * 3.2));
+  const size = heroSize * 0.43;
+  const height = reward === "book" ? size : size * 0.84;
+
+  ctx.save();
+  ctx.shadowColor = tokens.diplomaGlow;
+  ctx.shadowBlur = 12;
+  ctx.drawImage(images[reward], x - size / 2, y - height / 2, size, height);
+  ctx.restore();
+
+  ctx.drawImage(images.spark, x - size * 0.68, y - size * 0.44, size * 0.24, size * 0.24);
+  ctx.drawImage(images.spark, x + size * 0.33, y + size * 0.22, size * 0.17, size * 0.17);
 };
 
 export const renderScene = (
@@ -123,43 +126,66 @@ export const renderScene = (
   const clock = reduced ? 0 : time;
   const sceneHeight = Math.round(Math.min(height * 0.662, width * 1.24));
   const top = height - sceneHeight;
-  const scale = Math.max(sceneHeight / CAMPUS.height, width / CAMPUS.width);
+  const scale = Math.max(sceneHeight / ROUTE.height, width / ROUTE.viewportWidth);
   const camera = getCamera(player.x, width / scale);
-  const toScreen = (x: number) => (x - camera) * scale;
+  const toScreen = (x: number) => Math.round((x - camera) * scale);
+  const sunset = getSunset(player.x);
 
   const heroSize = Math.round(Math.min(sceneHeight * 0.357, width * 0.44));
   const baseline = top + sceneHeight * 0.921;
+  const normalWidth = sceneHeight * 0.4;
+  const signWidth = Math.min(Math.max(124, normalWidth), sceneHeight * 0.58, width * 0.47);
 
-  drawSky(ctx, images, width, top, clock, camera);
+  drawSky(ctx, images, width, top + sceneHeight * 0.54, clock, camera, sunset);
+
+  // Прозрачные края двух улиц перекрываются у фонаря.
   ctx.drawImage(
-    images.background,
-    Math.round(toScreen(0)),
+    images.campus,
+    toScreen(UNIVERSITY.start),
     top,
-    Math.ceil(CAMPUS.width * scale),
+    Math.ceil(images.campus.width * scale),
+    sceneHeight,
+  );
+  ctx.drawImage(
+    images.school,
+    toScreen(0),
+    top,
+    Math.ceil(images.school.width * scale),
     sceneHeight,
   );
 
-  const signWidth = Math.min(sceneHeight * 0.4, width * 0.47);
+  const pavementY = top + Math.floor((PAVEMENT_TOP / ROUTE.height) * sceneHeight);
 
-  drawSign(ctx, images, toScreen(CAMPUS.sign), baseline - heroSize * 0.04, signWidth, clock);
+  drawTransition(
+    ctx,
+    images.pavement,
+    images.sunsetPavement,
+    sunset,
+    toScreen(0),
+    pavementY,
+    Math.ceil(ROUTE.width * scale),
+    height - pavementY,
+  );
 
-  if (!player.graduated) {
-    const x = toScreen(CAMPUS.diploma);
-    const y = baseline - heroSize * (0.56 + 0.022 * Math.sin(clock * 3.2));
-    const size = heroSize * 0.43;
+  for (const stage of [SCHOOL, UNIVERSITY]) {
+    // На низких экранах увеличенная доска не должна закрывать название школы.
+    const offset = stage === SCHOOL ? Math.max(0, signWidth - normalWidth) * 0.8 : 0;
+    const x = toScreen(stage.sign) + offset;
 
-    ctx.save();
-    ctx.shadowColor = tokens.diplomaGlow;
-    ctx.shadowBlur = 12;
-    ctx.drawImage(images.scroll, x - size / 2, y - size * 0.42, size, size * 0.84);
+    if (x + signWidth / 2 < 0 || x - signWidth / 2 > width) continue;
 
-    ctx.restore();
-
-    ctx.drawImage(images.star, x - size * 0.68, y - size * 0.44, size * 0.24, size * 0.24);
-    ctx.drawImage(images.star, x + size * 0.33, y + size * 0.22, size * 0.17, size * 0.17);
+    drawSign(ctx, images, stage.id, x, baseline - heroSize * 0.04, signWidth, clock);
   }
 
-  drawHero(ctx, images.character, player, toScreen(player.x), baseline, heroSize);
+  if (player.outfit === "schoolboy") {
+    drawReward(ctx, images, "book", toScreen(SCHOOL.certificate), baseline, heroSize, clock);
+  }
+
+  if (player.outfit !== "graduate") {
+    drawReward(ctx, images, "diploma", toScreen(UNIVERSITY.diploma), baseline, heroSize, clock);
+  }
+
+  drawHero(ctx, images, player, toScreen(player.x), baseline, heroSize);
 
   if (!reduced && player.pickupTime !== null && time - player.pickupTime < 0.85) {
     const progress = (time - player.pickupTime) / 0.85;
@@ -171,7 +197,7 @@ export const renderScene = (
 
     for (let i = 0; i < 10; i++) {
       ctx.rotate(Math.PI / 5);
-      ctx.drawImage(images.star, heroSize * (0.2 + progress * 0.68), -size / 2, size, size);
+      ctx.drawImage(images.spark, heroSize * (0.2 + progress * 0.68), -size / 2, size, size);
     }
 
     ctx.restore();

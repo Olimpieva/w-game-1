@@ -1,3 +1,5 @@
+import cn from "classnames";
+
 import chevron from "assets/ui/chevron.png";
 import calendar from "assets/ui/date.png";
 import pin from "assets/ui/pin.png";
@@ -17,7 +19,7 @@ type Props = {
 
 export const Invitation = ({ open, onOpenChange }: Props) => (
   <>
-    <header className={css.header}>
+    <header className={cn("stack gap-0 text-center", css.header)}>
       <div className={css.emblem} aria-hidden="true">
         <img className={css.wings} src={wings} alt="" />
         {[0, 1, 2].map(n => (

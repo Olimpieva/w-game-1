@@ -22,15 +22,15 @@ export const TextField = ({ label, hint, error, id, className, ...props }: Props
     .join(" ");
 
   return (
-    <div className={css.field}>
-      <label className={css.label} htmlFor={inputId}>
+    <div className={cn("text-left text-muted", css.field)}>
+      <label className="text-label" htmlFor={inputId}>
         {label}
       </label>
 
       <input
         {...props}
         id={inputId}
-        className={cn(css.input, className)}
+        className={cn("text-body", css.input, className)}
         aria-invalid={error ? true : props["aria-invalid"]}
         aria-describedby={description || undefined}
       />
@@ -38,7 +38,7 @@ export const TextField = ({ label, hint, error, id, className, ...props }: Props
       {hint && <span id={`${inputId}-hint`}>{hint}</span>}
 
       {error && (
-        <span className={css.error} id={`${inputId}-error`} role="alert">
+        <span className="text-danger" id={`${inputId}-error`} role="alert">
           {error}
         </span>
       )}

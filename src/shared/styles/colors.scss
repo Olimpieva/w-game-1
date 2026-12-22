@@ -22,10 +22,34 @@ $limeShadow: #7d9c19;
 $highlight: rgb(255 255 255 / 27%);
 $shade: rgb(80 14 95 / 10%);
 
-$sky: #d98dea;
+$sky: #4abafd;
 $progress: #d29eec;
 $rewardGlow: #ffd861;
 $signInk: #33092d;
 $signGlow: #ffda5780;
+$chalkboard: #124a44;
+$wood: #e9a363;
+$woodShadow: #a75a47;
 $heroShadow: rgb(45 28 83 / 83%);
 $diplomaGlow: #ffdb63;
+
+$pavement: (
+  day: (
+    tile: #feb3a1,
+    joint: #c76ba5,
+    highlight: #fcd3ad,
+    bevel: #b563bc,
+    curb: #9155bd,
+    shadow: #2d135b,
+    base: #25266a,
+  ),
+  sunset: (
+    tile: #fda99a,
+    joint: #b55ca1,
+    highlight: #fec799,
+    bevel: #ad59a8,
+    curb: #60338f,
+    shadow: #161052,
+    base: #252063,
+  ),
+);

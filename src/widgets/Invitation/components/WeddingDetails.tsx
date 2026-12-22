@@ -1,3 +1,4 @@
+import cn from "classnames";
 import { Fragment } from "react";
 
 import wings from "assets/ui/wings.png";
@@ -27,10 +28,10 @@ export const WeddingDetails = ({ open, onClose }: Props) => (
         <span className="fs-16">{weddingData.address}</span>
       </p>
 
-      <dl className={css.schedule}>
+      <dl className={cn("text-left", css.schedule)}>
         {Object.values(weddingData.schedule).map(item => (
           <Fragment key={item.title}>
-            <dt>{item.time}</dt>
+            <dt className="font-pixel fs-12 text-accent">{item.time}</dt>
             <dd>{item.title}</dd>
           </Fragment>
         ))}

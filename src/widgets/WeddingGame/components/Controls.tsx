@@ -3,52 +3,59 @@ import cn from "classnames";
 import arrow from "assets/ui/arrow.png";
 import { PixelButton } from "shared/ui";
 
+import type { useGameLoop } from "../hooks/useGameLoop";
 import type { useMovement } from "../hooks/useMovement";
 import { stages } from "../WeddingGame.config";
 
 import css from "./Controls.module.scss";
 
-const UNIVERSITY_INDEX = 3;
-
 type Props = {
-  graduated: boolean;
+  progress: ReturnType<typeof useGameLoop>["progress"];
   bind: ReturnType<typeof useMovement>["bind"];
 };
 
-export const Controls = ({ graduated, bind }: Props) => (
-  <footer className={css.bar}>
-    <div className={css.panel}>
-      <ol className={css.progress} aria-label="Этапы пути">
-        {stages.map(({ title, icon }, i) => (
-          <li
-            key={title}
-            aria-current={i === UNIVERSITY_INDEX ? "step" : undefined}
-            className={cn(
-              css.stage,
-              i === UNIVERSITY_INDEX && css.current,
-              graduated && i === UNIVERSITY_INDEX && css.earned,
-            )}
-          >
-            <img
-              src={icon}
-              alt={graduated && i === UNIVERSITY_INDEX ? `${title}, диплом получен` : title}
-              draggable={false}
-            />
-          </li>
-        ))}
-      </ol>
+export const Controls = ({ progress, bind }: Props) => {
+  const { stage, outfit } = progress;
 
-      <div className={css.arrows}>
-        <PixelButton tone="purple" {...bind(-1)}>
-          <img src={arrow} alt="" />
-          <span className={css.label}>Назад</span>
-        </PixelButton>
+  const getReward = (id: string) => {
+    if (id === "school" && outfit !== "schoolboy") return "аттестат получен";
+    if (id === "university" && outfit === "graduate") return "диплом получен";
 
-        <PixelButton tone="green" {...bind(1)}>
-          <span className={css.label}>Вперёд</span>
-          <img src={arrow} alt="" />
-        </PixelButton>
+    return null;
+  };
+
+  return (
+    <footer className={css.bar}>
+      <div className={css.panel}>
+        <ol className={cn("row gap-0", css.progress)} aria-label="Этапы пути">
+          {stages.map(({ id, title, icon }) => {
+            const current = stage.id === id;
+            const reward = getReward(id);
+
+            return (
+              <li
+                key={id}
+                aria-current={current ? "step" : undefined}
+                className={cn(css.stage, current && css.current, reward && css.earned)}
+              >
+                <img src={icon} alt={reward ? `${title}, ${reward}` : title} draggable={false} />
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className={css.arrows}>
+          <PixelButton tone="purple" {...bind(-1)}>
+            <img src={arrow} alt="" />
+            <span className={css.label}>Назад</span>
+          </PixelButton>
+
+          <PixelButton tone="green" {...bind(1)}>
+            <span className={css.label}>Вперёд</span>
+            <img src={arrow} alt="" />
+          </PixelButton>
+        </div>
       </div>
-    </div>
-  </footer>
-);
+    </footer>
+  );
+};
