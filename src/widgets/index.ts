@@ -1,2 +1,2 @@
-export { Invitation } from "./Invitation";
-export { WeddingGame } from "./WeddingGame";
+export { Invitation, type InvitationDialog } from "./Invitation";
+export { useGameLoop, WeddingGame } from "./WeddingGame";

@@ -1,11 +1,12 @@
 import cn from "classnames";
 
 import arrow from "assets/ui/arrow.png";
+import love from "assets/ui/love.png";
 import { PixelButton } from "shared/ui";
 
 import type { useGameLoop } from "../hooks/useGameLoop";
 import type { useMovement } from "../hooks/useMovement";
-import { locations, stages } from "../WeddingGame.config";
+import { stages } from "../WeddingGame.config";
 
 import css from "./Controls.module.scss";
 
@@ -21,11 +22,10 @@ export const Controls = ({ progress, bind }: Props) => {
     <footer className={css.bar}>
       <div className={css.panel}>
         <ol className={cn("row gap-0", css.progress)} aria-label="Этапы пути">
-          {stages.map(item => {
+          {stages.map((item, index) => {
             const { id, title, icon } = item;
             const current = stage.id === id;
-            const reward =
-              "earned" in item && locations.indexOf(item) < collected ? item.earned : null;
+            const reward = index < collected;
 
             return (
               <li
@@ -33,7 +33,11 @@ export const Controls = ({ progress, bind }: Props) => {
                 aria-current={current ? "step" : undefined}
                 className={cn(css.stage, current && css.current, reward && css.earned)}
               >
-                <img src={icon} alt={reward ? `${title}, ${reward}` : title} draggable={false} />
+                <img
+                  src={id === "wedding" && reward ? love : icon}
+                  alt={reward ? `${title}, ${item.earned}` : title}
+                  draggable={false}
+                />
               </li>
             );
           })}

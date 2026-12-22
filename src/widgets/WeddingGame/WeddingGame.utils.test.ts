@@ -1,8 +1,9 @@
-import { KARATE, ROUTE, SCHOOL, UNIVERSITY } from "./WeddingGame.config";
+import { KARATE, KINDERGARTEN, ROUTE, SCHOOL, UNIVERSITY, WORK } from "./WeddingGame.config";
 import {
   advance,
   createPlayer,
   getCamera,
+  getDusk,
   getOutfit,
   getStage,
   getSunset,
@@ -11,7 +12,7 @@ import {
 const forward = { held: 1, step: 0 } as const;
 const backward = { held: -1, step: 0 } as const;
 
-describe("Путь от школы через секцию карате до университета", () => {
+describe("Путь от детского сада до работы", () => {
   it.each([30, 60, 120])("сохраняет скорость при %i кадрах в секунду", fps => {
     let player = createPlayer();
 
@@ -24,11 +25,15 @@ describe("Путь от школы через секцию карате до у�
     const positions = [
       ROUTE.left,
       ROUTE.start,
+      KINDERGARTEN.pickup,
+      SCHOOL.start,
       SCHOOL.pickup,
       KARATE.start,
       KARATE.pickup,
       UNIVERSITY.start,
       UNIVERSITY.pickup,
+      WORK.start,
+      WORK.pickup,
       ROUTE.right,
     ];
 
@@ -56,7 +61,7 @@ describe("Путь от школы через секцию карате до у�
     expect(advance(right, forward, 0.1, duration * 2 + 0.1).moving).toBe(false);
   });
 
-  it("сохраняет дневной свет у школы и секции и плавно меняет его по пути к университету и обратно", () => {
+  it("сохраняет дневной свет до медали и плавно меняет его по пути к университету и обратно", () => {
     const start = createPlayer();
     const halfwayX = (KARATE.pickup + UNIVERSITY.sign) / 2;
     const toHalfway = (halfwayX - start.x) / ROUTE.speed;
@@ -66,8 +71,10 @@ describe("Путь от школы через секцию карате до у�
     const campus = advance(halfway, forward, toCampus, toHalfway + toCampus);
     const back = advance(campus, backward, toCampus, toHalfway + 2 * toCampus);
 
-    expect(getStage(start.x)).toBe(SCHOOL);
+    expect(getStage(start.x)).toBe(KINDERGARTEN);
     expect(getSunset(start.x)).toBe(0);
+    expect(getSunset(KINDERGARTEN.pickup)).toBe(0);
+    expect(getStage(SCHOOL.start)).toBe(SCHOOL);
     expect(getSunset(SCHOOL.pickup)).toBe(0);
     expect(getStage(KARATE.start)).toBe(KARATE);
     expect(getSunset(KARATE.sign)).toBe(0);
@@ -80,18 +87,39 @@ describe("Путь от школы через секцию карате до у�
     expect(getSunset(advance(back, backward, toHalfway, 2 * (toHalfway + toCampus)).x)).toBe(0);
   });
 
+  it("переходит от заката к сумеркам после диплома и возвращает закат на обратном пути", () => {
+    const toOffice = (WORK.sign - ROUTE.start) / ROUTE.speed;
+    const toMidpoint = (WORK.sign - UNIVERSITY.pickup) / (2 * ROUTE.speed);
+
+    const office = advance(createPlayer(), forward, toOffice, toOffice);
+    const back = advance(office, backward, toMidpoint, toOffice + toMidpoint);
+    const campus = advance(back, backward, toMidpoint, toOffice + 2 * toMidpoint);
+
+    expect(getDusk(UNIVERSITY.sign)).toBe(0);
+    expect(getDusk(UNIVERSITY.pickup)).toBe(0);
+    expect(getStage(WORK.start)).toBe(WORK);
+    expect(getDusk(office.x)).toBeCloseTo(1);
+    expect(getDusk(WORK.pickup)).toBe(1);
+    expect(getDusk(back.x)).toBeGreaterThan(0);
+    expect(getDusk(back.x)).toBeLessThan(1);
+    expect(getDusk(campus.x)).toBeCloseTo(0);
+    expect(getSunset(campus.x)).toBeCloseTo(1);
+  });
+
   it("меняет образ героя только при первом подборе каждой награды", () => {
     let player = createPlayer();
     let time = 0;
 
     expect(player.collected).toBe(0);
-    expect(getOutfit(player.collected)).toBe("schoolboy");
+    expect(getOutfit(player.collected)).toBe("preschooler");
     expect(player.pickupTime).toBeNull();
 
     const rewards = [
-      { stage: SCHOOL, count: 1, outfit: "karateka" },
-      { stage: KARATE, count: 2, outfit: "student" },
-      { stage: UNIVERSITY, count: 3, outfit: "graduate" },
+      { stage: KINDERGARTEN, count: 1, outfit: "schoolboy" },
+      { stage: SCHOOL, count: 2, outfit: "karateka" },
+      { stage: KARATE, count: 3, outfit: "student" },
+      { stage: UNIVERSITY, count: 4, outfit: "graduate" },
+      { stage: WORK, count: 5, outfit: "groom" },
     ];
 
     for (const { stage, count, outfit } of rewards) {
@@ -115,15 +143,15 @@ describe("Путь от школы через секцию карате до у�
     }
   });
 
-  it("собирает все три награды за один большой шаг и сохраняет их при возврате в школу", () => {
-    const duration = (UNIVERSITY.pickup - ROUTE.start) / ROUTE.speed;
-    const graduate = advance(createPlayer(), forward, duration, duration);
-    const back = advance(graduate, backward, duration, 2 * duration);
+  it("собирает пять наград за один большой шаг и сохраняет их при возврате в детский сад", () => {
+    const duration = (WORK.pickup - ROUTE.start) / ROUTE.speed;
+    const groom = advance(createPlayer(), forward, duration, duration);
+    const back = advance(groom, backward, duration, 2 * duration);
 
-    expect(graduate.collected).toBe(3);
-    expect(getStage(back.x)).toBe(SCHOOL);
-    expect(back.collected).toBe(3);
-    expect(getOutfit(back.collected)).toBe("graduate");
+    expect(groom.collected).toBe(5);
+    expect(getStage(back.x)).toBe(KINDERGARTEN);
+    expect(back.collected).toBe(5);
+    expect(getOutfit(back.collected)).toBe("groom");
     expect(back.pickupTime).toBe(duration);
   });
 });

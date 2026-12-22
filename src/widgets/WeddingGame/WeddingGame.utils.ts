@@ -1,4 +1,13 @@
-import { KARATE, locations, locationsFromEnd, ROUTE, UNIVERSITY } from "./WeddingGame.config";
+import {
+  KARATE,
+  locations,
+  ROUTE,
+  stages,
+  stagesFromEnd,
+  UNIVERSITY,
+  WEDDING,
+  WORK,
+} from "./WeddingGame.config";
 import type { Input, Outfit, Player } from "./WeddingGame.types";
 
 export const createPlayer = (): Player => ({
@@ -6,19 +15,24 @@ export const createPlayer = (): Player => ({
   facing: 1,
   moving: false,
   stride: 0,
+  lastReward: null,
   collected: 0,
   pickupTime: null,
 });
 
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
-export const getStage = (x: number) =>
-  locationsFromEnd.find(stage => x >= stage.start) ?? locations[0];
+export const getStage = (x: number) => stagesFromEnd.find(stage => x >= stage.start) ?? stages[0];
 
-export const getSunset = (x: number) =>
-  clamp((x - KARATE.pickup) / (UNIVERSITY.sign - KARATE.pickup), 0, 1);
+const transition = (x: number, from: number, to: number) => clamp((x - from) / (to - from), 0, 1);
 
-export const getOutfit = (collected: number): Outfit => locations[collected]?.outfit ?? "graduate";
+export const getSunset = (x: number) => transition(x, KARATE.pickup, UNIVERSITY.start + 1000);
+
+export const getDusk = (x: number) => transition(x, UNIVERSITY.pickup, WORK.start + 1000);
+
+export const getNight = (x: number) => transition(x, WORK.pickup, WEDDING.start + 500);
+
+export const getOutfit = (collected: number): Outfit => locations[collected]?.outfit ?? "groom";
 
 export const advance = (player: Player, input: Input, dt: number, time: number): Player => {
   const { speed, left, right } = ROUTE;
@@ -27,17 +41,21 @@ export const advance = (player: Player, input: Input, dt: number, time: number):
   const seconds = input.held ? dt : Math.min(Math.abs(input.step), dt);
   const x = clamp(player.x + direction * speed * seconds, left, right);
 
-  let collected = player.collected;
+  // На обратном пути подсказки меняются, а собранные трофеи остаются.
+  let passed = 0;
 
-  while (collected < locations.length && x >= locations[collected].pickup - ROUTE.pickupDistance) {
-    collected++;
+  while (passed < locations.length && x >= locations[passed].pickup - ROUTE.pickupDistance) {
+    passed++;
   }
+
+  const collected = x === WEDDING.pickup ? stages.length : Math.max(player.collected, passed);
 
   return {
     x,
     facing: direction || player.facing,
     moving: player.x !== x,
     stride: player.stride + Math.abs(x - player.x),
+    lastReward: locations[passed - 1]?.reward ?? null,
     collected,
     pickupTime: collected !== player.collected ? time : player.pickupTime,
   };
@@ -46,5 +64,6 @@ export const advance = (player: Player, input: Input, dt: number, time: number):
 export const getCamera = (position: number, width: number) => {
   const lead = Math.min(148, width * 0.23);
 
-  return clamp(position + lead - width / 2, 0, Math.max(0, ROUTE.width - width));
+  // В конце пути камера останавливается по центру арки.
+  return Math.max(0, Math.min(position + lead, WEDDING.arch) - width / 2);
 };

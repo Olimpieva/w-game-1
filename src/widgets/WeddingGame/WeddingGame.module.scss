@@ -10,3 +10,11 @@
   width: 100%;
   height: calc(100% - var(--bar-height) - var(--safe));
 }
+
+.retry {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(250px, 85%);
+}

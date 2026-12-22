@@ -56,30 +56,13 @@
   }
 }
 
-.current {
-  img {
-    width: 97%;
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    bottom: -7%;
-    width: 89%;
-    height: max(3px, layout.unit(4));
-    background-color: colors.$lime;
-  }
+.current img {
+  width: 97%;
 }
 
-.earned {
-  img {
-    filter: drop-shadow(0 0 5px colors.$rewardGlow);
-    animation: pop 450ms ease-out;
-  }
-
-  &::after {
-    background-color: colors.$gold;
-  }
+.earned img {
+  filter: drop-shadow(0 0 5px colors.$rewardGlow);
+  animation: pop 450ms ease-out;
 }
 
 .arrows {

@@ -25,11 +25,6 @@ $shade: rgb(80 14 95 / 10%);
 $sky: #4abafd;
 $progress: #d29eec;
 $rewardGlow: #ffd861;
-$signInk: #33092d;
-$signGlow: #ffda5780;
-$chalkboard: #124a44;
-$wood: #e9a363;
-$woodShadow: #a75a47;
 $heroShadow: rgb(45 28 83 / 83%);
 $diplomaGlow: #ffdb63;
 
@@ -51,5 +46,23 @@ $pavement: (
     curb: #60338f,
     shadow: #161052,
     base: #252063,
+  ),
+  dusk: (
+    tile: #ac88cc,
+    joint: #76569e,
+    highlight: #efb2cf,
+    bevel: #8157a6,
+    curb: #513486,
+    shadow: #211b57,
+    base: $night,
+  ),
+  night: (
+    tile: #9274b7,
+    joint: #62428f,
+    highlight: #e8acd0,
+    bevel: #74499d,
+    curb: #492e78,
+    shadow: #171349,
+    base: $night,
   ),
 );

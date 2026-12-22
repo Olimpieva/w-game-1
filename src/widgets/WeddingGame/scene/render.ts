@@ -1,15 +1,8 @@
-import {
-  locations,
-  locationsFromEnd,
-  ROUTE,
-  SCHOOL,
-  type GameLocation,
-} from "../WeddingGame.config";
+import { locations, ROUTE, stagesFromEnd, WEDDING, type GameLocation } from "../WeddingGame.config";
 import type { Player } from "../WeddingGame.types";
-import { getCamera, getOutfit, getSunset } from "../WeddingGame.utils";
+import { getCamera, getDusk, getNight, getOutfit, getSunset } from "../WeddingGame.utils";
 import type { Images } from "./images";
 import { PAVEMENT_TOP } from "./pavement";
-import { signRenderers } from "./signs";
 
 import tokens from "shared/styles/tokens.module.scss";
 
@@ -21,6 +14,7 @@ const characters = {
   karateka: { sprite: "karateka", row: 0, scale: 0.9 },
   student: { sprite: "hero", row: 0, scale: 1 },
   graduate: { sprite: "hero", row: 1, scale: 1 },
+  groom: { sprite: "groom", row: 0, scale: 1 },
 } as const;
 
 const drawHero = (
@@ -58,24 +52,38 @@ const drawHero = (
   ctx.restore();
 };
 
+// Целая часть выбирает фон, дробная задаёт прозрачность следующего.
 const drawTransition = (
   ctx: Context,
-  day: CanvasImageSource,
-  evening: CanvasImageSource,
-  sunset: number,
+  layers: CanvasImageSource[],
+  light: number,
   x: number,
   y: number,
   width: number,
   height: number,
 ) => {
-  if (sunset < 1) ctx.drawImage(day, x, y, width, height);
+  const index = Math.floor(light);
+  const mix = light - index;
 
-  if (sunset > 0) {
-    ctx.globalAlpha = sunset;
-    ctx.drawImage(evening, x, y, width, height);
+  ctx.drawImage(layers[index], x, y, width, height);
+
+  if (mix > 0) {
+    ctx.globalAlpha = mix;
+    ctx.drawImage(layers[index + 1], x, y, width, height);
     ctx.globalAlpha = 1;
   }
 };
+
+const stars = [
+  [0.09, 0.13],
+  [0.23, 0.06],
+  [0.8, 0.11],
+  [0.94, 0.23],
+  [0.06, 0.46],
+  [0.88, 0.52],
+  [0.28, 0.62],
+  [0.71, 0.67],
+];
 
 const drawSky = (
   ctx: Context,
@@ -84,20 +92,33 @@ const drawSky = (
   height: number,
   clock: number,
   camera: number,
-  sunset: number,
+  light: number,
 ) => {
+  const dusk = Math.min(1, Math.max(0, light - 1));
+
   ctx.imageSmoothingEnabled = true;
-  drawTransition(ctx, images.daylight, images.sunset, sunset, 0, 0, width, height);
+  drawTransition(ctx, images.skies, light, 0, 0, width, height);
   ctx.imageSmoothingEnabled = false;
+
+  ctx.save();
+
+  if (dusk > 0) {
+    stars.forEach(([x, y], i) => {
+      const size = i % 3 === 0 ? 9 : 5;
+
+      ctx.globalAlpha = dusk * (0.7 + 0.3 * Math.sin(clock * 2 + i));
+      ctx.drawImage(images.spark, width * x, height * y, size, size);
+    });
+  }
 
   const top = height / 2;
   const w = Math.min(width * 0.32, top * 0.56);
   const drift = w * (0.09 * Math.sin(clock * 0.3) - (0.24 * camera) / ROUTE.width);
 
+  ctx.globalAlpha = 1 - dusk;
   ctx.drawImage(images.cloud, -w * 0.42 + drift, top * 0.14, w * 0.83, w * 0.31);
   ctx.drawImage(images.cloud, drift - w * 0.18, top * 0.81, w, w * 0.4);
 
-  ctx.save();
   ctx.translate(width, 0);
   ctx.scale(-1, 1);
   ctx.drawImage(images.cloud, -w * 0.36 - drift, top * 0.1, w, w * 0.36);
@@ -131,6 +152,40 @@ const drawReward = (
   ctx.drawImage(images.spark, x + size * 0.33, y + size * 0.22, size * 0.17, size * 0.17);
 };
 
+const drawWedding = (
+  ctx: Context,
+  images: Images,
+  x: number,
+  width: number,
+  baseline: number,
+  size: number,
+  clock: number,
+  together: boolean,
+) => {
+  const archWidth = size * 2.12;
+  const left = Math.round(x - archWidth / 2);
+
+  if (left >= width) return false;
+
+  const archHeight = (archWidth * images.arch.height) / images.arch.width;
+
+  ctx.drawImage(images.arch, left, baseline - archHeight - size * 0.1, archWidth, archHeight);
+
+  const brideWidth = (size * images.bride.width) / images.bride.height;
+
+  ctx.fillStyle = tokens.heroShadow;
+  ctx.fillRect(x - size * 0.04, baseline - size * 0.018, brideWidth, size * 0.028);
+  ctx.drawImage(images.bride, x - size * 0.04, baseline - size, brideWidth, size);
+
+  if (together) {
+    const y = baseline - size * (1.29 + 0.02 * Math.sin(clock * 3));
+
+    ctx.drawImage(images.love, x - size * 0.16, y, size * 0.21, size * 0.18);
+  }
+
+  return true;
+};
+
 export const renderScene = (
   ctx: Context,
   images: Images,
@@ -146,17 +201,15 @@ export const renderScene = (
   const scale = Math.max(sceneHeight / ROUTE.height, width / ROUTE.viewportWidth);
   const camera = getCamera(player.x, width / scale);
   const toScreen = (x: number) => Math.round((x - camera) * scale);
-  const sunset = getSunset(player.x);
+  const light = getSunset(player.x) + getDusk(player.x) + getNight(player.x);
 
   const heroSize = Math.round(Math.min(sceneHeight * 0.357, width * 0.44));
   const baseline = top + sceneHeight * 0.921;
-  const normalWidth = sceneHeight * 0.4;
-  const signWidth = Math.min(Math.max(124, normalWidth), sceneHeight * 0.58, width * 0.47);
 
-  drawSky(ctx, images, width, top + sceneHeight * 0.54, clock, camera, sunset);
+  drawSky(ctx, images, width, top + sceneHeight * 0.54, clock, camera, light);
 
   // Полупрозрачный правый край панорамы ложится поверх следующей улицы.
-  for (const stage of locationsFromEnd) {
+  for (const stage of stagesFromEnd) {
     const image = images[stage.id];
     const x = toScreen(stage.start);
     const sceneWidth = Math.ceil(image.width * scale);
@@ -170,34 +223,24 @@ export const renderScene = (
 
   drawTransition(
     ctx,
-    images.pavement,
-    images.sunsetPavement,
-    sunset,
+    images.pavements,
+    light,
     toScreen(0),
     pavementY,
     Math.ceil(ROUTE.width * scale),
     height - pavementY,
   );
 
-  for (const stage of locations) {
-    if (!("sign" in stage)) continue;
-
-    // На низких экранах увеличенная доска не должна закрывать название школы.
-    const offset = stage === SCHOOL ? Math.max(0, signWidth - normalWidth) * 0.8 : 0;
-    const x = toScreen(stage.sign) + offset;
-
-    if (x + signWidth / 2 < 0 || x - signWidth / 2 > width) continue;
-
-    ctx.save();
-    ctx.translate(Math.round(x), Math.round(baseline - heroSize * 0.04));
-    ctx.scale(signWidth / 180, signWidth / 180);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    signRenderers[stage.id](ctx, images, clock);
-
-    ctx.restore();
-  }
+  const archVisible = drawWedding(
+    ctx,
+    images,
+    toScreen(WEDDING.arch),
+    width,
+    baseline,
+    heroSize,
+    clock,
+    player.x === WEDDING.pickup,
+  );
 
   for (let i = player.collected; i < locations.length; i++) {
     const { reward, pickup } = locations[i];
@@ -225,4 +268,6 @@ export const renderScene = (
 
     ctx.restore();
   }
+
+  return archVisible;
 };

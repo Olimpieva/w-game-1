@@ -1,5 +1,4 @@
 @use "colors";
-@use "typography";
 
 :export {
   ink: colors.$ink;
@@ -10,15 +9,8 @@
   gold: colors.$gold;
   accent: colors.$accent;
   danger: colors.$danger;
-  signInk: colors.$signInk;
-  signGlow: colors.$signGlow;
-  chalkboard: colors.$chalkboard;
-  wood: colors.$wood;
-  woodShadow: colors.$woodShadow;
   heroShadow: colors.$heroShadow;
   diplomaGlow: colors.$diplomaGlow;
-  pixelFont: typography.$pixelFont;
-  bodyFont: typography.$bodyFont;
 
   @each $light, $palette in colors.$pavement {
     @each $part, $color in $palette {

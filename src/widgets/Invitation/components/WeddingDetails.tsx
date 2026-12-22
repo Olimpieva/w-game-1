@@ -5,14 +5,17 @@ import wings from "assets/ui/wings.png";
 import { weddingData } from "config/wedding";
 import { Modal, PixelButton } from "shared/ui";
 
+import { DressCodePalette } from "./DressCodePalette";
+
 import css from "./WeddingDetails.module.scss";
 
 type Props = {
   open: boolean;
   onClose: () => void;
+  onConfirm: () => void;
 };
 
-export const WeddingDetails = ({ open, onClose }: Props) => (
+export const WeddingDetails = ({ open, onClose, onConfirm }: Props) => (
   <Modal
     open={open}
     onClose={onClose}
@@ -23,9 +26,11 @@ export const WeddingDetails = ({ open, onClose }: Props) => (
       <p className="text-balance">
         {weddingData.date}
         <br />
+        {weddingData.venueType}
+        <br />
         {weddingData.venue}
         <br />
-        <span className="fs-16">{weddingData.address}</span>
+        <span className={css.address}>{weddingData.address}</span>
       </p>
 
       <dl className={cn("text-left", css.schedule)}>
@@ -37,11 +42,16 @@ export const WeddingDetails = ({ open, onClose }: Props) => (
         ))}
       </dl>
 
-      <p className="text-hint">
-        Управляй персонажем с помощью кнопок «Вперёд» и «Назад», чтобы добраться до конечной точки.
-      </p>
+      <div className="stack gap-12">
+        <p className="font-pixel fs-12">Дресс-код</p>
 
-      <PixelButton tone="green" onClick={onClose}>
+        <DressCodePalette />
+      </div>
+
+      <PixelButton tone="green" onClick={onConfirm} aria-haspopup="dialog">
+        <span className="fs-12 lh-16 px-8">Подтвердить присутствие</span>
+      </PixelButton>
+      <PixelButton tone="purple" onClick={onClose}>
         К игре
       </PixelButton>
     </div>
