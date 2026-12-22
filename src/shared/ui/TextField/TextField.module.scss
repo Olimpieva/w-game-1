@@ -7,19 +7,9 @@
 
   display: grid;
   gap: layout.$sm;
-  color: colors.$muted;
-  text-align: left;
-}
-
-.label {
-  @include typography.Label;
-
-  color: colors.$ink;
 }
 
 .input {
-  @include typography.BodyText;
-
   width: 100%;
   min-width: 0;
   min-height: layout.$touchSize;
@@ -38,8 +28,4 @@
     background: colors.$paper;
     cursor: not-allowed;
   }
-}
-
-.error {
-  color: colors.$danger;
 }

@@ -1,10 +1,7 @@
 @use "shared/styles/colors";
 @use "shared/styles/layout";
-@use "shared/styles/typography";
 
 .modal {
-  @include typography.BodyText;
-
   --focus-color: #{colors.$focus};
 
   padding: 0;
@@ -47,7 +44,6 @@
   height: layout.$touchSize;
   display: grid;
   place-items: center;
-  color: colors.$muted;
   outline-offset: -3px;
 
   &::before,

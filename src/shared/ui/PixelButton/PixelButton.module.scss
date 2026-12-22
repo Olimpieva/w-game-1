@@ -4,7 +4,6 @@
 @use "shared/styles/typography";
 
 .button {
-  @include typography.PixelFont;
   @include pixel-frame.outline;
 
   --pixel: max(2px, #{layout.unit(3)});
