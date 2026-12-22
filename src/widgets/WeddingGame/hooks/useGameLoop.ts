@@ -7,7 +7,7 @@ import { advance, createPlayer, getStage } from "../WeddingGame.utils";
 
 const createFrame = () => ({ player: createPlayer(), time: 0 });
 
-const getProgress = ({ x, outfit }: Player) => ({ stage: getStage(x), outfit });
+const getProgress = ({ x, collected }: Player) => ({ stage: getStage(x), collected });
 
 export const useGameLoop = (inputRef: RefObject<Input>, paused: boolean) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -89,7 +89,10 @@ export const useGameLoop = (inputRef: RefObject<Input>, paused: boolean) => {
 
       const next = advance(state.player, controls, dt, state.time);
 
-      if (state.player.outfit !== next.outfit || getStage(state.player.x) !== getStage(next.x)) {
+      if (
+        state.player.collected !== next.collected ||
+        getStage(state.player.x) !== getStage(next.x)
+      ) {
         setProgress(getProgress(next));
       }
 

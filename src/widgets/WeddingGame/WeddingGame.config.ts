@@ -9,11 +9,29 @@ export const SCHOOL = {
   id: "school",
   title: "Школа",
   icon: book,
+  start: 0,
   sign: 900,
-  certificate: 1290,
+  pickup: 1290,
+  reward: "book",
+  earned: "аттестат получен",
+  outfit: "schoolboy",
 } as const;
 
-const campusStart = 1840;
+const blockWidth = 1840;
+
+export const KARATE = {
+  id: "karate",
+  title: "Секция карате",
+  icon: medal,
+  start: blockWidth,
+  sign: blockWidth + 900,
+  pickup: blockWidth + 1290,
+  reward: "medal",
+  earned: "медаль получена",
+  outfit: "karateka",
+} as const;
+
+const campusStart = KARATE.start + blockWidth;
 
 export const UNIVERSITY = {
   id: "university",
@@ -21,8 +39,16 @@ export const UNIVERSITY = {
   icon: diploma,
   start: campusStart,
   sign: campusStart + 1073,
-  diploma: campusStart + 1460,
+  pickup: campusStart + 1460,
+  reward: "diploma",
+  earned: "диплом получен",
+  outfit: "student",
 } as const;
+
+export const locations = [SCHOOL, KARATE, UNIVERSITY] as const;
+export const locationsFromEnd = [...locations].reverse();
+
+export type GameLocation = (typeof locations)[number];
 
 export const ROUTE = {
   width: campusStart + 2172,
@@ -38,9 +64,7 @@ export const ROUTE = {
 
 export const stages = [
   { id: "kindergarten", title: "Детский сад", icon: bear },
-  { id: "sport", title: "Спортивная секция", icon: medal },
-  SCHOOL,
-  UNIVERSITY,
+  ...locations,
   { id: "work", title: "Работа", icon: briefcase },
   { id: "wedding", title: "Свадьба", icon: heart },
-];
+] as const;

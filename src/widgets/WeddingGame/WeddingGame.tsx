@@ -6,23 +6,26 @@ import { useMovement } from "./hooks/useMovement";
 
 import css from "./WeddingGame.module.scss";
 
+const { guests } = weddingData.schedule;
+
+const signs = {
+  school: `Дресс-код. ${weddingData.dressCode}`,
+  karate: `Дата свадьбы. ${weddingData.date}`,
+  university: `${guests.title} в ${guests.time}`,
+};
+
 export const WeddingGame = ({ paused }: { paused: boolean }) => {
   const { inputRef, bind } = useMovement(paused);
   const { canvasRef, progress } = useGameLoop(inputRef, paused);
-  const { guests } = weddingData.schedule;
-
-  console.log(guests);
-
-  const sign =
-    progress.stage.id === "school"
-      ? `Дресс-код. ${weddingData.dressCode}`
-      : `${guests.title} в ${guests.time}`;
-
-  console.log({ sign });
 
   return (
     <section className={css.game} aria-label={progress.stage.title}>
-      <canvas className={css.scene} ref={canvasRef} role="img" aria-label={sign} />
+      <canvas
+        className={css.scene}
+        ref={canvasRef}
+        role="img"
+        aria-label={signs[progress.stage.id]}
+      />
       <Controls bind={bind} progress={progress} />
     </section>
   );

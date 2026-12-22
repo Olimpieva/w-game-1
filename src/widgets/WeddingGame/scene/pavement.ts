@@ -2,7 +2,7 @@ import { ROUTE } from "../WeddingGame.config";
 
 import tokens from "shared/styles/tokens.module.scss";
 
-// В обеих панорамах тротуар начинается на одной высоте.
+// Во всех панорамах тротуар начинается на одной высоте.
 export const PAVEMENT_TOP = 611;
 
 const PIXEL = 4;
