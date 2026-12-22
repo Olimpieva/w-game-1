@@ -1,6 +1,8 @@
-import campus from "assets/game/campus.png";
+import university from "assets/game/campus.png";
 import daylight from "assets/game/daylight.png";
+import karate from "assets/game/dojo.png";
 import hero from "assets/game/hero.png";
+import karateka from "assets/game/karateka.png";
 import school from "assets/game/school.png";
 import schoolboy from "assets/game/schoolboy.png";
 import sign from "assets/game/sign.png";
@@ -8,14 +10,17 @@ import sunset from "assets/game/sky.png";
 import book from "assets/ui/book.png";
 import cloud from "assets/ui/cloud.png";
 import diploma from "assets/ui/diploma.png";
+import medal from "assets/ui/medal.png";
 import spark from "assets/ui/spark.png";
 
 import { createPavement } from "./pavement";
 
 const sources = {
-  campus,
+  university,
   daylight,
+  karate,
   hero,
+  karateka,
   school,
   schoolboy,
   sign,
@@ -23,6 +28,7 @@ const sources = {
   book,
   cloud,
   diploma,
+  medal,
   spark,
 };
 

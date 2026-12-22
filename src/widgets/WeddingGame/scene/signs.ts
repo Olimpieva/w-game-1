@@ -1,5 +1,6 @@
 import { weddingData } from "config/wedding";
 
+import type { GameLocation } from "../WeddingGame.config";
 import type { Images } from "./images";
 
 import tokens from "shared/styles/tokens.module.scss";
@@ -24,13 +25,17 @@ const getDressCodeLines = (text: string) => {
 
 const dressCodeLines = getDressCodeLines(weddingData.dressCode);
 
-const drawChalkboard = (ctx: Context) => {
+const drawLegs = (ctx: Context, color: string) => {
   for (const x of [-60, 60]) {
     ctx.fillStyle = tokens.ink;
     ctx.fillRect(x - 7, -24, 14, 24);
-    ctx.fillStyle = tokens.woodShadow;
+    ctx.fillStyle = color;
     ctx.fillRect(x - 4, -24, 8, 21);
   }
+};
+
+const drawChalkboard = (ctx: Context) => {
+  drawLegs(ctx, tokens.woodShadow);
 
   ctx.fillStyle = tokens.ink;
   ctx.fillRect(-90, -126, 180, 106);
@@ -55,6 +60,25 @@ const drawChalkboard = (ctx: Context) => {
 
     ctx.fillText(line, 0, y, 150);
   });
+};
+
+const drawScoreboard = (ctx: Context) => {
+  drawLegs(ctx, tokens.night);
+
+  ctx.fillStyle = tokens.ink;
+  ctx.fillRect(-90, -117, 180, 97);
+  ctx.fillStyle = tokens.danger;
+  ctx.fillRect(-86, -113, 172, 35);
+  ctx.fillStyle = tokens.night;
+  ctx.fillRect(-86, -75, 172, 51);
+
+  ctx.fillStyle = tokens.paper;
+  ctx.font = `12px ${tokens.pixelFont}`;
+  ctx.fillText("Дата свадьбы", 0, -95);
+
+  ctx.fillStyle = tokens.gold;
+  ctx.font = `15px ${tokens.pixelFont}`;
+  ctx.fillText(weddingData.date, 0, -48, 158);
 };
 
 const drawPoster = (ctx: Context, images: Images, time: number) => {
@@ -87,7 +111,7 @@ const drawPoster = (ctx: Context, images: Images, time: number) => {
 export const drawSign = (
   ctx: Context,
   images: Images,
-  type: "school" | "university",
+  type: GameLocation["id"],
   x: number,
   y: number,
   size: number,
@@ -100,6 +124,7 @@ export const drawSign = (
   ctx.textBaseline = "middle";
 
   if (type === "school") drawChalkboard(ctx);
+  else if (type === "karate") drawScoreboard(ctx);
   else drawPoster(ctx, images, time);
 
   ctx.restore();

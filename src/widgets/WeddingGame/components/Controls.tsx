@@ -5,7 +5,7 @@ import { PixelButton } from "shared/ui";
 
 import type { useGameLoop } from "../hooks/useGameLoop";
 import type { useMovement } from "../hooks/useMovement";
-import { stages } from "../WeddingGame.config";
+import { locations, stages } from "../WeddingGame.config";
 
 import css from "./Controls.module.scss";
 
@@ -15,22 +15,17 @@ type Props = {
 };
 
 export const Controls = ({ progress, bind }: Props) => {
-  const { stage, outfit } = progress;
-
-  const getReward = (id: string) => {
-    if (id === "school" && outfit !== "schoolboy") return "аттестат получен";
-    if (id === "university" && outfit === "graduate") return "диплом получен";
-
-    return null;
-  };
+  const { stage, collected } = progress;
 
   return (
     <footer className={css.bar}>
       <div className={css.panel}>
         <ol className={cn("row gap-0", css.progress)} aria-label="Этапы пути">
-          {stages.map(({ id, title, icon }) => {
+          {stages.map(item => {
+            const { id, title, icon } = item;
             const current = stage.id === id;
-            const reward = getReward(id);
+            const reward =
+              "earned" in item && locations.indexOf(item) < collected ? item.earned : null;
 
             return (
               <li

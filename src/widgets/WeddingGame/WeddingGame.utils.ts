@@ -1,4 +1,11 @@
-import { ROUTE, SCHOOL, UNIVERSITY } from "./WeddingGame.config";
+import {
+  KARATE,
+  locations,
+  locationsFromEnd,
+  ROUTE,
+  SCHOOL,
+  UNIVERSITY,
+} from "./WeddingGame.config";
 import type { Input, Outfit, Player } from "./WeddingGame.types";
 
 export const createPlayer = (): Player => ({
@@ -6,24 +13,18 @@ export const createPlayer = (): Player => ({
   facing: 1,
   moving: false,
   stride: 0,
-  outfit: "schoolboy",
+  collected: 0,
   pickupTime: null,
 });
 
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
-export const getStage = (x: number) => (x < UNIVERSITY.start ? SCHOOL : UNIVERSITY);
+export const getStage = (x: number) => locationsFromEnd.find(stage => x >= stage.start) ?? SCHOOL;
 
 export const getSunset = (x: number) =>
-  clamp((x - SCHOOL.certificate) / (UNIVERSITY.sign - SCHOOL.certificate), 0, 1);
+  clamp((x - KARATE.pickup) / (UNIVERSITY.sign - KARATE.pickup), 0, 1);
 
-const getOutfit = (current: Outfit, x: number): Outfit => {
-  if (x >= UNIVERSITY.diploma - ROUTE.pickupDistance) return "graduate";
-
-  if (current === "schoolboy" && x >= SCHOOL.certificate - ROUTE.pickupDistance) return "student";
-
-  return current;
-};
+export const getOutfit = (collected: number): Outfit => locations[collected]?.outfit ?? "graduate";
 
 export const advance = (player: Player, input: Input, dt: number, time: number): Player => {
   const { speed, left, right } = ROUTE;
@@ -31,15 +32,20 @@ export const advance = (player: Player, input: Input, dt: number, time: number):
   const direction = input.held || (Math.sign(input.step) as -1 | 0 | 1);
   const seconds = input.held ? dt : Math.min(Math.abs(input.step), dt);
   const x = clamp(player.x + direction * speed * seconds, left, right);
-  const outfit = getOutfit(player.outfit, x);
+
+  let collected = player.collected;
+
+  while (collected < locations.length && x >= locations[collected].pickup - ROUTE.pickupDistance) {
+    collected++;
+  }
 
   return {
     x,
     facing: direction || player.facing,
     moving: player.x !== x,
     stride: player.stride + Math.abs(x - player.x),
-    outfit,
-    pickupTime: outfit !== player.outfit ? time : player.pickupTime,
+    collected,
+    pickupTime: collected !== player.collected ? time : player.pickupTime,
   };
 };
 
