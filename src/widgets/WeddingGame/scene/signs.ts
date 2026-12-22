@@ -1,6 +1,5 @@
 import { weddingData } from "config/wedding";
 
-import type { GameLocation } from "../WeddingGame.config";
 import type { Images } from "./images";
 
 import tokens from "shared/styles/tokens.module.scss";
@@ -108,24 +107,8 @@ const drawPoster = (ctx: Context, images: Images, time: number) => {
   ctx.drawImage(images.spark, 83, -56, 16, 16);
 };
 
-export const drawSign = (
-  ctx: Context,
-  images: Images,
-  type: GameLocation["id"],
-  x: number,
-  y: number,
-  size: number,
-  time: number,
-) => {
-  ctx.save();
-  ctx.translate(Math.round(x), Math.round(y));
-  ctx.scale(size / 180, size / 180);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-
-  if (type === "school") drawChalkboard(ctx);
-  else if (type === "karate") drawScoreboard(ctx);
-  else drawPoster(ctx, images, time);
-
-  ctx.restore();
+export const signRenderers = {
+  school: drawChalkboard,
+  karate: drawScoreboard,
+  university: drawPoster,
 };

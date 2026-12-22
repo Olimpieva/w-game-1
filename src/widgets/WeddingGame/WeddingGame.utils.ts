@@ -1,11 +1,4 @@
-import {
-  KARATE,
-  locations,
-  locationsFromEnd,
-  ROUTE,
-  SCHOOL,
-  UNIVERSITY,
-} from "./WeddingGame.config";
+import { KARATE, locations, locationsFromEnd, ROUTE, UNIVERSITY } from "./WeddingGame.config";
 import type { Input, Outfit, Player } from "./WeddingGame.types";
 
 export const createPlayer = (): Player => ({
@@ -19,7 +12,8 @@ export const createPlayer = (): Player => ({
 
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
-export const getStage = (x: number) => locationsFromEnd.find(stage => x >= stage.start) ?? SCHOOL;
+export const getStage = (x: number) =>
+  locationsFromEnd.find(stage => x >= stage.start) ?? locations[0];
 
 export const getSunset = (x: number) =>
   clamp((x - KARATE.pickup) / (UNIVERSITY.sign - KARATE.pickup), 0, 1);

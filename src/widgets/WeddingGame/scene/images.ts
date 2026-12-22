@@ -3,10 +3,13 @@ import daylight from "assets/game/daylight.png";
 import karate from "assets/game/dojo.png";
 import hero from "assets/game/hero.png";
 import karateka from "assets/game/karateka.png";
+import kindergarten from "assets/game/kindergarten.png";
+import preschooler from "assets/game/preschooler.png";
 import school from "assets/game/school.png";
 import schoolboy from "assets/game/schoolboy.png";
 import sign from "assets/game/sign.png";
 import sunset from "assets/game/sky.png";
+import bear from "assets/ui/bear.png";
 import book from "assets/ui/book.png";
 import cloud from "assets/ui/cloud.png";
 import diploma from "assets/ui/diploma.png";
@@ -21,10 +24,13 @@ const sources = {
   karate,
   hero,
   karateka,
+  kindergarten,
+  preschooler,
   school,
   schoolboy,
   sign,
   sunset,
+  bear,
   book,
   cloud,
   diploma,
