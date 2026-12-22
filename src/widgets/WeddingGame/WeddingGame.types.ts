@@ -1,6 +1,6 @@
 export type Direction = -1 | 1;
 
-export type Outfit = "schoolboy" | "karateka" | "student" | "graduate";
+export type Outfit = "preschooler" | "schoolboy" | "karateka" | "student" | "graduate";
 
 export type Input = {
   held: Direction | 0;

@@ -5,27 +5,42 @@ import diploma from "assets/ui/diploma.png";
 import heart from "assets/ui/heart.png";
 import medal from "assets/ui/medal.png";
 
+const blockWidth = 1840;
+
+export const KINDERGARTEN = {
+  id: "kindergarten",
+  title: "Детский сад",
+  icon: bear,
+  start: 0,
+  pickup: 1542,
+  reward: "bear",
+  earned: "мишка получен",
+  outfit: "preschooler",
+} as const;
+
+const schoolStart = KINDERGARTEN.start + blockWidth;
+
 export const SCHOOL = {
   id: "school",
   title: "Школа",
   icon: book,
-  start: 0,
-  sign: 900,
-  pickup: 1290,
+  start: schoolStart,
+  sign: schoolStart + 900,
+  pickup: schoolStart + 1290,
   reward: "book",
   earned: "аттестат получен",
   outfit: "schoolboy",
 } as const;
 
-const blockWidth = 1840;
+const dojoStart = SCHOOL.start + blockWidth;
 
 export const KARATE = {
   id: "karate",
   title: "Секция карате",
   icon: medal,
-  start: blockWidth,
-  sign: blockWidth + 900,
-  pickup: blockWidth + 1290,
+  start: dojoStart,
+  sign: dojoStart + 900,
+  pickup: dojoStart + 1290,
   reward: "medal",
   earned: "медаль получена",
   outfit: "karateka",
@@ -45,7 +60,7 @@ export const UNIVERSITY = {
   outfit: "student",
 } as const;
 
-export const locations = [SCHOOL, KARATE, UNIVERSITY] as const;
+export const locations = [KINDERGARTEN, SCHOOL, KARATE, UNIVERSITY] as const;
 export const locationsFromEnd = [...locations].reverse();
 
 export type GameLocation = (typeof locations)[number];
@@ -56,14 +71,13 @@ export const ROUTE = {
   viewportWidth: 2172,
   left: 310,
   right: campusStart + 1870,
-  start: 630,
+  start: 642,
   pickupDistance: 43,
   speed: 245,
   tapSeconds: 0.18,
 };
 
 export const stages = [
-  { id: "kindergarten", title: "Детский сад", icon: bear },
   ...locations,
   { id: "work", title: "Работа", icon: briefcase },
   { id: "wedding", title: "Свадьба", icon: heart },

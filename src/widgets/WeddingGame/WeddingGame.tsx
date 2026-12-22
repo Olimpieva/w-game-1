@@ -8,7 +8,8 @@ import css from "./WeddingGame.module.scss";
 
 const { guests } = weddingData.schedule;
 
-const signs = {
+const descriptions = {
+  kindergarten: ".",
   school: `Дресс-код. ${weddingData.dressCode}`,
   karate: `Дата свадьбы. ${weddingData.date}`,
   university: `${guests.title} в ${guests.time}`,
@@ -24,7 +25,7 @@ export const WeddingGame = ({ paused }: { paused: boolean }) => {
         className={css.scene}
         ref={canvasRef}
         role="img"
-        aria-label={signs[progress.stage.id]}
+        aria-label={descriptions[progress.stage.id]}
       />
       <Controls bind={bind} progress={progress} />
     </section>
