@@ -1,0 +1,19 @@
+$xs: 4px;
+$sm: 8px;
+$md: 12px;
+$lg: 16px;
+$xl: 20px;
+$xxl: 24px;
+$touchSize: 44px;
+$buttonHeight: 52px;
+
+// --unit зависит от размеров экрана.
+@function unit($value) {
+  @return calc($value * var(--unit, 1px));
+}
+
+@mixin landscape {
+  @media (max-height: 525px) and (orientation: landscape) {
+    @content;
+  }
+}

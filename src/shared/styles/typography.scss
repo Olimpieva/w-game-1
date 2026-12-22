@@ -1,0 +1,81 @@
+$pixelName: "Press Start 2P";
+$scriptName: "Retrogression";
+$ptMonoName: "PT Mono";
+$ibmPlexMonoName: "IBM Plex Mono";
+$juraName: "Jura";
+$montserratName: "Montserrat";
+$oswaldName: "Oswald";
+
+$pixelFont: $pixelName, monospace;
+$scriptFont: $scriptName, cursive;
+$bodyFont: system-ui, sans-serif;
+
+$fontSizeCaption: 12px;
+$fontSizeButton: 14px;
+$fontSizeHint: 14px;
+$fontSizeLabel: 16px;
+$fontSizeBody: 16px;
+$fontSizeTitle: clamp(34px, 11vw, 48px);
+
+@mixin PixelFont {
+  font-family: $pixelFont;
+  font-weight: 400;
+  font-style: normal;
+}
+
+@mixin RetrogressionFont {
+  font-family: $scriptFont;
+  font-weight: 400;
+  font-style: normal;
+}
+
+@mixin PTMonoFont {
+  font-family: $ptMonoName, "Helvetica", monospace;
+  font-weight: 400;
+  font-style: normal;
+}
+
+@mixin IBMPlexMonoFont($weight: 600) {
+  font-family: $ibmPlexMonoName, $ptMonoName, monospace;
+  font-weight: $weight;
+  font-style: normal;
+}
+
+@mixin JuraFont {
+  font-family: $juraName, "Helvetica", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
+
+@mixin MontserratFont {
+  font-family: $montserratName, "Helvetica", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
+
+@mixin OswaldFont {
+  font-family: $oswaldName, "Helvetica", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
+
+@mixin CourierFont {
+  font-family: "Courier", "Courier New", monospace;
+  font-weight: 400;
+  font-style: normal;
+}
+
+@mixin BodyText {
+  font: 500 #{$fontSizeBody}/ 1.5 $bodyFont;
+}
+
+@mixin HintText {
+  font: 500 #{$fontSizeHint}/ 1.5 $bodyFont;
+}
+
+@mixin Label {
+  font: 600 #{$fontSizeLabel}/ 1.4 $bodyFont;
+}

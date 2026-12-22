@@ -1,0 +1,32 @@
+@use "shared/styles/colors";
+@use "shared/styles/layout";
+@use "shared/styles/typography";
+
+.heart {
+  width: 61px;
+}
+
+.schedule {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: layout.$sm layout.$md;
+  border-block: 2px dotted colors.$divider;
+  padding-block: layout.$lg;
+  text-align: left;
+
+  dt {
+    @include typography.PixelFont;
+
+    white-space: nowrap;
+    font-size: typography.$fontSizeCaption;
+    color: colors.$accent;
+
+    // У цифр Press Start 2P под рисунком остаётся 1/8 высоты шрифта.
+    translate: 0 0.125em;
+  }
+
+  dd {
+    overflow-wrap: anywhere;
+  }
+}

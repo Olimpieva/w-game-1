@@ -1,0 +1,31 @@
+@use "shared/styles/layout";
+
+.page {
+  container-type: size;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 340px;
+  overflow: hidden;
+}
+
+.frame {
+  --safe: env(safe-area-inset-bottom, 0px);
+  --top: env(safe-area-inset-top, 0px);
+  --available-height: calc(100cqh - var(--top) - var(--safe));
+  --width-unit: calc(100cqw / 390);
+  --unit: min(var(--width-unit), calc(var(--available-height) / 844));
+  --bar-height: clamp(99px, #{layout.unit(161)}, 211px);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+@include layout.landscape {
+  .frame {
+    --bar-height: 68px;
+    --unit: calc((100cqh - var(--safe)) / 640);
+  }
+}

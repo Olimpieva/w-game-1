@@ -1,0 +1,171 @@
+@use "shared/styles/colors";
+@use "shared/styles/layout";
+@use "shared/styles/typography";
+
+.header {
+  position: absolute;
+  top: calc(var(--top) + layout.unit(13));
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+  z-index: 1;
+
+  h1,
+  p {
+    max-width: 94%;
+    text-wrap: balance;
+  }
+}
+
+.emblem {
+  position: relative;
+  width: layout.unit(131);
+}
+
+.wings {
+  margin: auto;
+  width: 78%;
+  animation: hover 2.8s ease-in-out infinite;
+}
+
+.star {
+  width: 11%;
+  position: absolute;
+  top: 46%;
+  left: 0;
+  animation: blink 1.65s ease-in-out infinite alternate;
+
+  &:nth-child(3) {
+    top: -5%;
+    left: 41%;
+    animation-delay: -1s;
+  }
+
+  &:nth-child(4) {
+    left: 89%;
+    animation-delay: -0.5s;
+  }
+}
+
+.intro {
+  margin-top: layout.unit(9);
+  font-size: layout.unit(16.5);
+  transform: scaleX(0.8);
+  -webkit-text-stroke: layout.unit(0.5);
+}
+
+.names {
+  margin: layout.unit(9) 0 layout.unit(10);
+  color: colors.$paper;
+  font-size: layout.unit(32);
+  font-weight: normal;
+  text-shadow: 2px 3px colors.$ink;
+}
+
+.date,
+.venue {
+  display: flex;
+  align-items: center;
+  gap: layout.unit(9);
+  pointer-events: auto;
+  -webkit-text-stroke: layout.unit(0.25);
+
+  img {
+    object-fit: contain;
+  }
+}
+
+.date {
+  font-size: layout.unit(14.2);
+
+  img {
+    height: layout.unit(28);
+  }
+}
+
+.venue {
+  margin-top: layout.unit(5);
+  font-size: layout.unit(13.5);
+  transform: scaleX(0.84);
+
+  img {
+    height: layout.unit(25);
+  }
+}
+
+.details {
+  margin-top: layout.unit(10);
+  width: max(106px, layout.unit(117));
+  height: max(36px, layout.unit(36));
+  font-size: max(typography.$fontSizeCaption, layout.unit(14));
+  pointer-events: auto;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -7px 0;
+  }
+
+  img {
+    height: 1.25em;
+    margin-left: 0.3em;
+  }
+}
+
+@keyframes hover {
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes blink {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-height: 700px) {
+  .header {
+    --unit: min(var(--width-unit), calc(var(--available-height) / 877));
+  }
+
+  .details {
+    margin-top: 6px;
+  }
+}
+
+@include layout.landscape {
+  .header {
+    --unit: inherit;
+    top: 10px;
+  }
+
+  .emblem,
+  .intro {
+    display: none;
+  }
+
+  .names {
+    margin: 0 0 10px;
+    font-size: 25px;
+  }
+
+  .date,
+  .venue {
+    font-size: 11px;
+  }
+
+  .details {
+    width: 95px;
+    height: 31px;
+    font-size: 11px;
+  }
+}

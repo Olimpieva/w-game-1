@@ -1,0 +1,40 @@
+$sides: (
+  "": "",
+  x: "-inline",
+  y: "-block",
+  t: "-top",
+  r: "-right",
+  b: "-bottom",
+  l: "-left",
+);
+
+// Сначала все стороны, затем оси и отдельные стороны. Например, p-16 pt-4.
+@each $key, $suffix in $sides {
+  @for $step from 0 through 12 {
+    $size: $step * 4;
+
+    .m#{$key}-#{$size} {
+      margin#{$suffix}: $size * 1px;
+    }
+
+    .p#{$key}-#{$size} {
+      padding#{$suffix}: $size * 1px;
+    }
+  }
+}
+
+@for $step from 0 through 12 {
+  $size: $step * 4;
+
+  .gap-#{$size} {
+    gap: $size * 1px;
+  }
+}
+
+.margin-left-auto {
+  margin-left: auto;
+}
+
+.margin-right-auto {
+  margin-right: auto;
+}

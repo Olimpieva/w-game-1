@@ -1,0 +1,80 @@
+@use "shared/styles/colors";
+@use "shared/styles/layout";
+@use "shared/styles/pixel-frame";
+@use "shared/styles/typography";
+
+.button {
+  @include typography.PixelFont;
+  @include pixel-frame.outline;
+
+  --pixel: max(2px, #{layout.unit(3)});
+  --depth: #{layout.unit(6)};
+
+  position: relative;
+  height: layout.$buttonHeight;
+  font-size: typography.$fontSizeButton;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  filter: drop-shadow(var(--pixel) var(--pixel) 0 colors.$buttonShadow);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: var(--outline);
+    background-color: var(--shadow);
+    z-index: -1;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    filter: grayscale(0.65);
+  }
+
+  &:enabled:is(:active, .down) .face {
+    transform: translateY(calc(var(--depth) * 0.85));
+    filter: brightness(0.95);
+  }
+
+  @media (hover: hover) {
+    &:enabled:hover:not(:active, .down) .face {
+      filter: brightness(1.05);
+    }
+  }
+}
+
+.face {
+  width: 100%;
+  height: calc(100% - var(--depth));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color);
+  box-shadow:
+    inset var(--pixel) var(--pixel) colors.$highlight,
+    inset calc(-1 * var(--pixel)) calc(-1 * var(--pixel)) colors.$shade;
+  clip-path: var(--outline);
+  transition: transform 70ms;
+  pointer-events: none;
+}
+
+.purple {
+  --color: #{colors.$orchid};
+  --shadow: #{colors.$orchidShadow};
+}
+
+.green {
+  --color: #{colors.$lime};
+  --shadow: #{colors.$limeShadow};
+}
+
+.cream {
+  --color: #{colors.$paper};
+  --shadow: #{colors.$ink};
+  --depth: calc(var(--pixel) * 1.2);
+  --pixel: 2px;
+
+  filter: drop-shadow(2px 0 colors.$ink) drop-shadow(-2px 0 colors.$ink)
+    drop-shadow(0 -2px colors.$ink);
+}

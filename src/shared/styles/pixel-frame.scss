@@ -1,0 +1,25 @@
+@mixin outline {
+  --corner: calc(var(--pixel) * 3);
+  --outline: polygon(
+    var(--corner) 0,
+    calc(100% - var(--corner)) 0,
+    calc(100% - var(--corner)) var(--pixel),
+    calc(100% - var(--pixel)) var(--pixel),
+    calc(100% - var(--pixel)) var(--corner),
+    100% var(--corner),
+    100% calc(100% - var(--corner)),
+    calc(100% - var(--pixel)) calc(100% - var(--corner)),
+    calc(100% - var(--pixel)) calc(100% - var(--pixel)),
+    calc(100% - var(--corner)) calc(100% - var(--pixel)),
+    calc(100% - var(--corner)) 100%,
+    var(--corner) 100%,
+    var(--corner) calc(100% - var(--pixel)),
+    var(--pixel) calc(100% - var(--pixel)),
+    var(--pixel) calc(100% - var(--corner)),
+    0 calc(100% - var(--corner)),
+    0 var(--corner),
+    var(--pixel) var(--corner),
+    var(--pixel) var(--pixel),
+    var(--corner) var(--pixel)
+  );
+}

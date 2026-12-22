@@ -1,0 +1,70 @@
+@use "fonts";
+@use "shared/styles/colors";
+@use "shared/styles/typography";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+body {
+  @include typography.PixelFont;
+
+  background: colors.$night;
+  color: colors.$ink;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+:where(button, input, textarea, select) {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-color, #{colors.$focus});
+  outline-offset: 3px;
+}
+
+img,
+canvas {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

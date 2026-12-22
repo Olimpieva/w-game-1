@@ -1,0 +1,29 @@
+@use "shared/styles/colors";
+@use "shared/styles/layout";
+@use "shared/styles/typography";
+
+.choice {
+  @include typography.Label;
+
+  display: flex;
+  align-items: center;
+  gap: layout.$md;
+  min-height: layout.$touchSize;
+  text-align: left;
+  color: colors.$ink;
+  cursor: pointer;
+
+  &:has(:disabled) {
+    color: colors.$muted;
+    cursor: not-allowed;
+  }
+}
+
+.input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: colors.$accent;
+  cursor: inherit;
+}

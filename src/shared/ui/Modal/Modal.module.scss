@@ -1,0 +1,66 @@
+@use "shared/styles/colors";
+@use "shared/styles/layout";
+@use "shared/styles/typography";
+
+.modal {
+  @include typography.BodyText;
+
+  --focus-color: #{colors.$focus};
+
+  padding: 0;
+  color: colors.$ink;
+  width: min(91vw, 385px);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: layout.$xs solid colors.$border;
+  box-shadow: 6px 6px 0 colors.$panelShadow;
+  background: colors.$paper;
+
+  &::backdrop {
+    background: colors.$backdrop;
+  }
+}
+
+.content {
+  position: relative;
+  padding: layout.$xl;
+}
+
+.header {
+  display: grid;
+  justify-items: center;
+  gap: layout.$lg;
+  margin-bottom: layout.$lg;
+
+  h2:only-child {
+    padding-inline: layout.$xxl;
+  }
+}
+
+.close {
+  position: absolute;
+  top: layout.$xs;
+  right: layout.$xs;
+  width: layout.$touchSize;
+  height: layout.$touchSize;
+  display: grid;
+  place-items: center;
+  color: colors.$muted;
+  outline-offset: -3px;
+
+  &::before,
+  &::after {
+    content: "";
+    grid-area: 1 / 1;
+    width: 20px;
+    height: 3px;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+
+  &::after {
+    transform: rotate(-45deg);
+  }
+}

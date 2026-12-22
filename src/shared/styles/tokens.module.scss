@@ -1,0 +1,18 @@
+@use "colors";
+@use "typography";
+
+:export {
+  ink: colors.$ink;
+  paper: colors.$paper;
+  night: colors.$night;
+  lime: colors.$lime;
+  orchid: colors.$orchid;
+  gold: colors.$gold;
+  accent: colors.$accent;
+  danger: colors.$danger;
+  signInk: colors.$signInk;
+  signGlow: colors.$signGlow;
+  heroShadow: colors.$heroShadow;
+  diplomaGlow: colors.$diplomaGlow;
+  pixelFont: typography.$pixelFont;
+}

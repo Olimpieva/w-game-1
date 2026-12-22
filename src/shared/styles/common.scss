@@ -1,0 +1,103 @@
+@use "colors";
+@use "layout";
+@use "typography";
+
+.text-title {
+  @include typography.RetrogressionFont;
+
+  font-size: typography.$fontSizeTitle;
+  line-height: 1;
+  text-align: center;
+}
+
+.text-body {
+  @include typography.BodyText;
+}
+
+.text-hint {
+  font-size: typography.$fontSizeHint;
+  line-height: 1.5;
+  color: colors.$muted;
+  text-wrap: pretty;
+}
+
+.text-caption {
+  color: colors.$muted;
+  font: 400 #{typography.$fontSizeCaption}/ 1.4 typography.$bodyFont;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: layout.$lg;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: layout.$md;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  gap: layout.$md;
+}
+
+.font-pixel {
+  @include typography.PixelFont;
+}
+
+.font-plex {
+  @include typography.IBMPlexMonoFont(400);
+}
+
+.font-script {
+  @include typography.RetrogressionFont;
+}
+
+.text-muted {
+  color: colors.$muted;
+}
+
+.text-accent {
+  color: colors.$accent;
+}
+
+.text-danger {
+  color: colors.$danger;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.italic {
+  font-style: italic;
+}
+
+@each $align in left, center, right {
+  .text-#{$align} {
+    text-align: $align;
+  }
+}
+
+@each $weight in 400, 500, 600, 700 {
+  .fw-#{$weight} {
+    font-weight: $weight;
+  }
+}
+
+@each $size in 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48 {
+  .fs-#{$size} {
+    font-size: $size * 1px;
+  }
+
+  .lh-#{$size} {
+    line-height: $size * 1px;
+  }
+}

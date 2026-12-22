@@ -1,0 +1,45 @@
+@use "shared/styles/colors";
+@use "shared/styles/layout";
+@use "shared/styles/typography";
+
+.field {
+  @include typography.HintText;
+
+  display: grid;
+  gap: layout.$sm;
+  color: colors.$muted;
+  text-align: left;
+}
+
+.label {
+  @include typography.Label;
+
+  color: colors.$ink;
+}
+
+.input {
+  @include typography.BodyText;
+
+  width: 100%;
+  min-width: 0;
+  min-height: layout.$touchSize;
+  padding: layout.$sm layout.$md;
+  border: 2px solid colors.$border;
+  border-radius: 0;
+  background: colors.$field;
+  color: colors.$ink;
+
+  &[aria-invalid="true"] {
+    border-color: colors.$danger;
+  }
+
+  &:disabled {
+    color: colors.$muted;
+    background: colors.$paper;
+    cursor: not-allowed;
+  }
+}
+
+.error {
+  color: colors.$danger;
+}
