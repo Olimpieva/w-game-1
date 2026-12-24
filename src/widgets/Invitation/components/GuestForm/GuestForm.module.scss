@@ -4,33 +4,51 @@
 
 .content {
   display: grid;
+  min-height: 0;
   grid-template-columns: minmax(0, 1fr);
+  outline: none;
   gap: clamp(8px, layout.unit(15), 20px);
 }
 
 .form {
+  display: grid;
+  min-height: 0;
+
+  fieldset label,
+  input,
+  textarea,
+  p {
+    @include typography.PTMonoFont;
+  }
+
   legend,
   label[for] {
-    @include typography.IBMPlexMonoFont;
+    @include typography.PTMonoFont(700);
 
-    font-size: clamp(18px, 5.4vw, 22px);
+    font-size: typography.$fontSizeHeading;
     line-height: 1.25;
     text-wrap: balance;
   }
 
-  input,
-  .choices label {
-    @include typography.IBMPlexMonoFont(400);
+  input[autocomplete],
+  textarea {
+    font-size: typography.$fontSizeBody;
+    box-shadow: inset 0 3px colors.$shade;
   }
 
-  input[autocomplete="name"] {
-    font-size: 18px;
-    box-shadow: inset 0 3px colors.$shade;
+  textarea {
+    height: 140px;
+    resize: none;
+    overscroll-behavior: none;
+    touch-action: pan-y pinch-zoom;
   }
 }
 
-.choices {
+.form fieldset {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
   border: 0;
 
   legend span {
@@ -38,10 +56,18 @@
     margin-top: layout.$xs;
   }
 
+  [role="radiogroup"] {
+    @include layout.scrollY;
+
+    margin-inline: -8px;
+    padding-inline: 8px;
+  }
+
   label {
     min-height: clamp(layout.$touchSize, layout.unit(58), 62px);
+    user-select: none;
     gap: clamp(8px, 2.8vw, 14px);
-    font-size: clamp(15px, 4.35vw, 18px);
+    font-size: typography.$fontSizeBody;
     line-height: 1.25;
   }
 
@@ -55,28 +81,57 @@
     object-fit: contain;
     image-rendering: pixelated;
   }
+}
 
-  input {
-    appearance: none;
+@container (height < 520px) {
+  .form textarea {
+    height: 96px;
+  }
+
+  .form fieldset {
+    legend span {
+      line-height: 1.25;
+      text-wrap: wrap;
+    }
+
+    img {
+      width: 24px;
+      height: 30px;
+    }
+  }
+}
+
+@container #{layout.$compactColumns} {
+  .form fieldset [role="radiogroup"] {
     display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border: 2px solid colors.$border;
-    border-radius: 0;
-    background: colors.$field;
-    box-shadow: 1px 2px colors.$ink;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: layout.$lg;
+  }
 
-    &:checked {
-      background: colors.$accent;
+  .form fieldset {
+    legend span {
+      display: inline;
+      margin-left: layout.$md;
     }
 
-    &:checked::after {
-      content: "";
-      width: 14px;
-      height: 12px;
-      background: colors.$paper;
-      clip-path: path("M0 4H2V6H4V8H6V6H8V4H10V2H12V0H14V4H12V6H10V8H8V10H6V12H4V10H2V8H0Z");
+    [role="radiogroup"] label + label {
+      border: 0;
     }
+  }
+}
+
+@container (height < 295px) {
+  .form legend,
+  .form label[for] {
+    font-size: typography.$fontSizeBody;
+  }
+
+  .form textarea {
+    height: 64px;
+    padding-block: layout.$xs;
+  }
+
+  .form fieldset legend {
+    max-width: calc(100% - 38px);
   }
 }

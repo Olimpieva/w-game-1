@@ -11,14 +11,14 @@ export const drawTransition = (
   width: number,
   height: number,
 ) => {
-  const index = Math.floor(light);
-  const mix = light - index;
+  const backgroundIndex = Math.floor(light);
+  const nextBackgroundOpacity = light - backgroundIndex;
 
-  ctx.drawImage(layers[index], x, y, width, height);
+  ctx.drawImage(layers[backgroundIndex], x, y, width, height);
 
-  if (mix > 0) {
-    ctx.globalAlpha = mix;
-    ctx.drawImage(layers[index + 1], x, y, width, height);
+  if (nextBackgroundOpacity > 0) {
+    ctx.globalAlpha = nextBackgroundOpacity;
+    ctx.drawImage(layers[backgroundIndex + 1], x, y, width, height);
     ctx.globalAlpha = 1;
   }
 };

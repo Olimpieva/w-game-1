@@ -13,6 +13,7 @@ type InputSource = number | string;
 
 type Movement = Input & {
   source: InputSource | null;
+  previousKey: string | null;
 };
 
 const getDirection = (key: string) => {
@@ -23,27 +24,41 @@ const getDirection = (key: string) => {
 };
 
 export const useMovement = (paused: boolean) => {
-  const inputRef = useRef<Movement>({ held: 0, step: 0, source: null });
+  const inputRef = useRef<Movement>({ held: 0, step: 0, source: null, previousKey: null });
   const [pressed, setPressed] = useState<Direction | 0>(0);
 
   const reset = () => {
-    inputRef.current = { held: 0, step: 0, source: null };
+    inputRef.current = { held: 0, step: 0, source: null, previousKey: null };
     setPressed(0);
   };
 
   const begin = (direction: Direction, source: InputSource) => {
-    if (paused || inputRef.current.source !== null) return;
+    const active = inputRef.current.source;
 
-    inputRef.current = { held: direction, step: direction * MOVEMENT.tapSeconds, source };
+    if (paused || active === source) return;
+    if (active !== null && (typeof active === "number" || typeof source === "number")) return;
+
+    inputRef.current = {
+      held: direction,
+      step: active === null ? direction * MOVEMENT.tapSeconds : 0,
+      source,
+      previousKey: active,
+    };
+
     setPressed(direction);
   };
 
   const release = (source: InputSource) => {
-    if (inputRef.current.source !== source) return;
+    const input = inputRef.current;
 
-    inputRef.current.held = 0;
-    inputRef.current.source = null;
-    setPressed(0);
+    if (input.previousKey === source) input.previousKey = null;
+    if (input.source !== source) return;
+
+    input.source = input.previousKey;
+    input.held = input.previousKey ? getDirection(input.previousKey) : 0;
+    input.previousKey = null;
+
+    setPressed(input.held);
   };
 
   const cancelPointer = (event: PointerEvent) => {

@@ -6,8 +6,9 @@
   justify-items: center;
   align-content: center;
   gap: layout.unit(8);
-  min-height: max(76px, layout.unit(101));
-  font-size: max(14px, layout.unit(18));
+  min-height: max(68px, layout.unit(101));
+  text-wrap: balance;
+  white-space: pre-line;
   line-height: 1.5;
   animation: appear 280ms ease-out;
 }
@@ -29,17 +30,12 @@
 }
 
 .caption {
-  font-size: max(11px, layout.unit(13));
+  font-size: var(--caption-size);
 }
 
-.address {
-  font-size: min(3.2cqw, max(11px, layout.unit(12)));
-}
-
-.message .confirm {
-  width: min(26em, 92vw);
+.confirm {
+  width: min(26em, 100vw - 16px);
   height: max(40px, layout.unit(48));
-  font-size: max(12px, layout.unit(13));
 }
 
 @keyframes appear {
@@ -49,28 +45,16 @@
   }
 }
 
-@media (max-height: 700px) {
-  .message {
-    gap: 4px;
-    line-height: 1.3;
-  }
-}
-
 @include layout.landscape {
   .message {
     min-height: 51px;
     gap: 2px;
-    font-size: 13px;
     line-height: 1.2;
   }
 
   .dressCode {
     grid-auto-flow: column;
     align-items: center;
-    gap: 16px;
-  }
-
-  .message .confirm {
-    height: 32px;
+    gap: layout.$lg;
   }
 }

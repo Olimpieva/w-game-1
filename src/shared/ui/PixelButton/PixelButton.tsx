@@ -1,3 +1,4 @@
+import { Button } from "@base-ui/react/button";
 import cn from "classnames";
 import type { ComponentProps } from "react";
 
@@ -9,11 +10,11 @@ type Props = ComponentProps<"button"> & {
 };
 
 export const PixelButton = ({ children, tone = "cream", pressed, className, ...props }: Props) => (
-  <button
+  <Button
     type="button"
     className={cn("font-pixel", css.button, css[tone], pressed && css.down, className)}
     {...props}
   >
     <span className={css.face}>{children}</span>
-  </button>
+  </Button>
 );

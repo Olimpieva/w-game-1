@@ -1,21 +1,39 @@
 $pixelName: "Press Start 2P";
-$scriptName: "Retrogression";
 $ptMonoName: "PT Mono";
 $ibmPlexMonoName: "IBM Plex Mono";
-$juraName: "Jura";
-$montserratName: "Montserrat";
-$oswaldName: "Oswald";
 
 $pixelFont: $pixelName, monospace;
-$scriptFont: $scriptName, cursive;
 $bodyFont: system-ui, sans-serif;
 
+$fontSizes: 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48;
+
 $fontSizeCaption: 12px;
-$fontSizeButton: 14px;
-$fontSizeHint: 14px;
-$fontSizeLabel: 16px;
 $fontSizeBody: 16px;
-$fontSizeTitle: clamp(34px, 11vw, 48px);
+$fontSizeHeading: 20px;
+$fontSizeLead: 24px;
+$fontSizeTitle: 32px;
+
+$fontSizeHint: $fontSizeCaption;
+$fontSizeLabel: $fontSizeBody;
+$fontSizeButton: $fontSizeBody;
+$fontSizeButtonCompact: $fontSizeCaption;
+$fontSizeButtonLarge: $fontSizeHeading;
+
+@mixin Title {
+  font-size: $fontSizeTitle;
+
+  @media (width < 360px), (height < 740px) {
+    font-size: 28px;
+  }
+
+  @media (width < 320px), (height < 600px) {
+    font-size: $fontSizeLead;
+  }
+
+  @media (width >= 520px) and (height >= 980px) {
+    font-size: 40px;
+  }
+}
 
 @mixin PixelFont {
   font-family: $pixelFont;
@@ -23,48 +41,15 @@ $fontSizeTitle: clamp(34px, 11vw, 48px);
   font-style: normal;
 }
 
-@mixin RetrogressionFont {
-  font-family: $scriptFont;
-  font-weight: 400;
-  font-style: normal;
-}
-
-@mixin PTMonoFont {
+@mixin PTMonoFont($weight: 400) {
   font-family: $ptMonoName, "Helvetica", monospace;
-  font-weight: 400;
-  font-style: normal;
-}
-
-@mixin IBMPlexMonoFont($weight: 600) {
-  font-family: $ibmPlexMonoName, $ptMonoName, monospace;
   font-weight: $weight;
   font-style: normal;
 }
 
-@mixin JuraFont {
-  font-family: $juraName, "Helvetica", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
-}
-
-@mixin MontserratFont {
-  font-family: $montserratName, "Helvetica", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
-}
-
-@mixin OswaldFont {
-  font-family: $oswaldName, "Helvetica", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
-}
-
-@mixin CourierFont {
-  font-family: "Courier", "Courier New", monospace;
-  font-weight: 400;
+@mixin IBMPlexMonoFont {
+  font-family: $ibmPlexMonoName, $ptMonoName, monospace;
+  font-weight: 600;
   font-style: normal;
 }
 

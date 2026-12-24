@@ -4,18 +4,64 @@
 .choice {
   min-height: layout.$touchSize;
   cursor: pointer;
+  touch-action: manipulation;
 
-  &:has(:disabled) {
+  &:has([data-disabled]) {
     color: colors.$muted;
     cursor: not-allowed;
   }
 }
 
 .input {
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
   width: 20px;
   height: 20px;
-  margin: 0;
-  accent-color: colors.$accent;
+  border: 1px solid colors.$muted;
+  background: colors.$field;
   cursor: inherit;
+
+  &[data-disabled] {
+    opacity: 0.6;
+  }
+
+  &[data-checked] {
+    background: colors.$accent;
+  }
+
+  &[data-checked]::after {
+    content: "";
+    width: 14px;
+    height: 12px;
+    background: colors.$paper;
+    mask: url("./checkmark.svg") center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}
+
+.checkbox {
+  border-radius: 2px;
+}
+
+.radio {
+  border-radius: 50%;
+
+  &[data-checked]::after {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    mask: none;
+  }
+}
+
+.pixel {
+  width: 24px;
+  height: 24px;
+  border: 2px solid colors.$border;
+  box-shadow: 1px 2px colors.$ink;
 }

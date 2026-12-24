@@ -3,9 +3,9 @@
 @use "typography";
 
 .text-title {
-  @include typography.RetrogressionFont;
+  @include typography.PixelFont;
+  @include typography.Title;
 
-  font-size: typography.$fontSizeTitle;
   line-height: 1;
   text-align: center;
 }
@@ -55,11 +55,11 @@
 }
 
 .font-plex {
-  @include typography.IBMPlexMonoFont(400);
+  @include typography.IBMPlexMonoFont;
 }
 
-.font-script {
-  @include typography.RetrogressionFont;
+.font-pt {
+  @include typography.PTMonoFont;
 }
 
 .text-muted {
@@ -98,7 +98,7 @@
   }
 }
 
-@each $size in 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48 {
+@each $size in typography.$fontSizes {
   .fs-#{$size} {
     font-size: $size * 1px;
   }

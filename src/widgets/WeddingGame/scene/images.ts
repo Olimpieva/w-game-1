@@ -12,7 +12,7 @@ import sunset from "assets/game/sky.png";
 import cloud from "assets/ui/cloud.png";
 import love from "assets/ui/love.png";
 import spark from "assets/ui/spark.png";
-import { rewardStages, stages, type Reward, type Stage } from "entities/stage";
+import { rewardStages, ROUTE, stages, type Reward, type Stage } from "entities/stage";
 
 import { createPavement } from "./pavement";
 
@@ -35,12 +35,15 @@ const sources = {
 
 const entries = [
   ...Object.entries(sources),
-  ...stages.map(stage => [stage.id, stage.background]),
   ...rewardStages.map(stage => [stage.reward, stage.icon]),
 ];
 
-type SpriteName = keyof typeof sources | Stage["id"] | Reward;
+const startStages = stages.filter(stage => stage.start < ROUTE.viewportWidth);
+const laterStages = stages.filter(stage => stage.start >= ROUTE.viewportWidth);
+
+type SpriteName = keyof typeof sources | Reward;
 type Sprites = Record<SpriteName, HTMLImageElement>;
+type Backgrounds = Partial<Record<Stage["id"], HTMLImageElement>>;
 
 export type Images = Awaited<ReturnType<typeof loadImages>>;
 
@@ -54,9 +57,10 @@ const load = async (url: string) => {
 };
 
 export const loadImages = async () => {
-  const images = await Promise.all(
-    entries.map(async ([name, url]) => [name, await load(url)] as const),
-  );
+  const [images, backgrounds] = await Promise.all([
+    Promise.all(entries.map(async ([name, url]) => [name, await load(url)] as const)),
+    Promise.all(startStages.map(async stage => [stage.id, await load(stage.background)] as const)),
+  ]);
 
   const sprites = Object.fromEntries(images) as Sprites;
 
@@ -64,5 +68,12 @@ export const loadImages = async () => {
     ...sprites,
     skies: [sprites.daylight, sprites.sunset, sprites.dusk, sprites.night],
     pavements: (["day", "sunset", "dusk", "night"] as const).map(createPavement),
+    backgrounds: Object.fromEntries(backgrounds) as Backgrounds,
   };
+};
+
+export const loadBackgrounds = async ({ backgrounds }: Images) => {
+  for (const stage of laterStages) {
+    backgrounds[stage.id] = await load(stage.background);
+  }
 };

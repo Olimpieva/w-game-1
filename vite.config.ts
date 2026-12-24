@@ -18,8 +18,14 @@ export default defineConfig({
     },
   },
   server: {
-    port: 4173,
+    host: "0.0.0.0",
+    port: 3001,
+    strictPort: true,
     allowedHosts: ["terminal.local"],
+  },
+  preview: {
+    host: "localhost",
+    port: 3000,
   },
   build: {
     outDir: "build",

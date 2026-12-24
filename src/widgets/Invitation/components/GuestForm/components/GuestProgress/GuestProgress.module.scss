@@ -1,53 +1,26 @@
-@use "shared/styles/colors";
-@use "shared/styles/layout";
-
 .progress {
-  display: grid;
-  gap: clamp(6px, layout.unit(12), 14px);
-  padding-bottom: clamp(6px, layout.unit(14), 16px);
-  border-bottom: 2px dotted colors.$stitch;
-  font-size: clamp(12px, 3.6vw, 15px);
-  line-height: 1.25;
-}
-
-.trail {
   justify-content: center;
-}
-
-.stop {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-
-  &::before,
-  &::after {
-    content: "";
-    flex: 1;
-    border-top: 3px dotted colors.$accent;
-  }
-
-  &:first-child::before,
-  &:last-child::after {
-    border-color: transparent;
-  }
 
   img {
-    width: 58%;
-    height: clamp(26px, layout.unit(40), 44px);
-    object-fit: contain;
+    width: clamp(20px, 7vw, 32px);
+    aspect-ratio: 100 / 87;
     image-rendering: pixelated;
-  }
-
-  .active {
-    width: 85%;
   }
 }
 
-.diamond {
-  width: 14px;
-  height: 14px;
-  margin: 0 6px;
-  border: 3px solid colors.$accent;
-  rotate: 45deg;
+.active {
+  animation: pop 220ms ease-out;
+}
+
+@keyframes pop {
+  45% {
+    scale: 1.2;
+  }
+}
+
+@container (height < 330px) or ((width < 500px) and (height < 440px)) {
+  .progress {
+    position: absolute;
+    clip-path: inset(50%);
+  }
 }

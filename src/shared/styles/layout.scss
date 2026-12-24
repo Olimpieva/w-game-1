@@ -6,6 +6,16 @@ $xl: 20px;
 $xxl: 24px;
 $touchSize: 44px;
 $buttonHeight: 52px;
+$mobile: "(max-width: 700px), (pointer: coarse) and (max-height: 525px)";
+$compactColumns: "(width >= 440px) and (height < 525px)";
+
+@mixin scrollY {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  scrollbar-width: thin;
+}
 
 // --unit зависит от размеров экрана.
 @function unit($value) {
@@ -15,5 +25,15 @@ $buttonHeight: 52px;
 @mixin landscape {
   @media (max-height: 525px) and (orientation: landscape) {
     @content;
+  }
+}
+
+@mixin viewport {
+  --safe: env(safe-area-inset-bottom, 0px);
+  --top: env(safe-area-inset-top, 0px);
+  --unit: min(100vw / 390, (100dvh - var(--top) - var(--safe)) / 844);
+
+  @include landscape {
+    --unit: calc((100dvh - var(--safe)) / 640);
   }
 }

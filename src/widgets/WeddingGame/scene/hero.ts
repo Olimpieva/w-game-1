@@ -46,4 +46,6 @@ export const drawHero = (
   );
 
   ctx.restore();
+
+  return Math.round(y) - height;
 };

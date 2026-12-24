@@ -15,11 +15,17 @@ export const createPlayer = (): Player => ({
 
 export const getOutfit = (collected: number): Outfit => rewardStages[collected]?.outfit ?? "groom";
 
-export const advance = (player: Player, input: Input, dt: number, time: number): Player => {
+export const advance = (
+  player: Player,
+  input: Input,
+  dt: number,
+  time: number,
+  limit = Infinity,
+): Player => {
   const direction = input.held || (Math.sign(input.step) as Direction | 0);
   const seconds = input.held ? dt : Math.min(Math.abs(input.step), dt);
   const nextX = player.x + direction * MOVEMENT.speed * seconds;
-  const x = Math.min(WEDDING.finishX, Math.max(ROUTE.left, nextX));
+  const x = Math.min(WEDDING.finishX, Math.max(player.x, limit), Math.max(ROUTE.left, nextX));
 
   let passed = 0;
 

@@ -1,3 +1,4 @@
+import chevron from "assets/ui/chevron.png";
 import calendar from "assets/ui/date.png";
 import { weddingData, weddingDate } from "config/wedding";
 import type { Checkpoint } from "entities/stage";
@@ -12,16 +13,10 @@ type Props = {
   onConfirm: () => void;
 };
 
-const { guests } = weddingData.schedule;
+const [firstEvent] = weddingData.schedule;
 
 const messages = {
-  start: (
-    <p>
-      Приглашаем вас
-      <br />
-      на нашу свадьбу!
-    </p>
-  ),
+  start: <p>{weddingData.invitation}</p>,
   bear: (
     <>
       <img className={css.calendar} src={calendar} alt="" />
@@ -32,12 +27,12 @@ const messages = {
     <>
       <p className={css.caption}>{weddingData.venueType}</p>
       <p>{weddingData.venue}</p>
-      <p className={css.address}>{weddingData.address}</p>
+      <p className={css.caption}>{weddingData.address}</p>
     </>
   ),
   medal: (
     <p>
-      {guests.title} в {guests.time}
+      {firstEvent.title} в {firstEvent.time}
     </p>
   ),
   diploma: (
@@ -47,12 +42,7 @@ const messages = {
       <DressCodePalette />
     </div>
   ),
-  briefcase: (
-    <p className={css.greeting}>
-      Будем рады <br />
-      вас видеть!
-    </p>
-  ),
+  briefcase: <p className={css.greeting}>{weddingData.greeting}</p>,
 };
 
 export const InvitationMessage = ({ checkpoint, onConfirm }: Props) => (
@@ -66,6 +56,7 @@ export const InvitationMessage = ({ checkpoint, onConfirm }: Props) => (
           aria-haspopup="dialog"
         >
           Подтвердить присутствие
+          <img src={chevron} alt="" />
         </PixelButton>
       ) : (
         messages[checkpoint]

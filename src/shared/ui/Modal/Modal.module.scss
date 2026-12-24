@@ -1,86 +1,147 @@
 @use "shared/styles/colors";
 @use "shared/styles/layout";
 @use "shared/styles/pixel-frame";
+@use "shared/styles/typography";
 
-.modal {
-  --focus-color: #{colors.$focus};
-  --panel-width: min(91vw, 440px);
-  --emblem-width: clamp(66px, #{layout.unit(115)}, 132px);
-
+.backdrop,
+.viewport {
   position: fixed;
   inset: 0;
-  margin: 0;
-  padding: var(--top, 0px) 0 0;
-  width: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  border: none;
-  background: transparent;
-  color: colors.$ink;
-  overflow: hidden;
-  overscroll-behavior: contain;
+}
 
-  &[open] {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr);
-    justify-items: center;
+.backdrop {
+  background: colors.$backdrop;
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity 180ms;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
   }
 
-  &::backdrop {
-    background: colors.$backdrop;
+  &[data-swiping] {
+    transition: none;
   }
 }
 
-.screen[open] {
-  grid-template-rows: minmax(0, 1fr) auto;
+.viewport {
+  --keyboard: var(--drawer-keyboard-inset, 0px);
 
-  &::backdrop {
-    background: rgb(26 11 54 / 8%);
-  }
-
-  .content {
-    align-self: start;
-  }
+  container-type: size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: safe center;
+  bottom: var(--keyboard);
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom) - var(--keyboard)) max(12px, env(safe-area-inset-left));
+  box-shadow: 0 var(--keyboard) colors.$night;
+  overscroll-behavior: none;
+  overflow: clip;
 }
 
-.content {
+.modal {
+  --unit: min(1.1px, 100vw / 390, (100dvh - var(--keyboard)) / 844);
+  --emblem-width: clamp(78px, #{layout.unit(110)}, 118px);
+  --emblem-overlap: calc(var(--emblem-width) * 0.22);
+  --gutter: clamp(12px, #{layout.unit(19)}, 22px);
+
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-self: center;
-  gap: clamp(8px, layout.unit(16), 20px);
-  width: var(--panel-width);
+  width: min(100%, 440px);
   max-height: 100%;
+  min-width: 0;
+  color: colors.$ink;
+  outline: none;
+  filter: drop-shadow(0 5px 0 colors.$panelShadow);
+}
+
+.mobile .modal {
+  transform: translateY(0);
+  transition: transform 230ms ease-out;
+  touch-action: pinch-zoom;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translateY(100dvh);
+  }
+
+  &[data-swiping] {
+    // Во время жеста Base UI задаёт transform прямо на элементе.
+    transform: translateY(max(0px, var(--drawer-swipe-movement-y, 0px))) !important;
+    transition: none;
+    user-select: none;
+  }
+}
+
+.emblem {
+  position: relative;
+  flex: none;
+  z-index: 1;
+  width: fit-content;
+  margin: 0 auto calc(-1 * var(--emblem-overlap));
+  pointer-events: none;
+}
+
+.frame {
+  @include pixel-frame.outline;
+
+  --pixel: 4px;
+
+  display: grid;
   min-height: 0;
-  padding-block: clamp(9px, layout.unit(16), 28px) clamp(12px, layout.unit(24), 32px);
+  grid-template-rows: minmax(0, 1fr);
+  padding: var(--pixel);
+  background: colors.$ink;
+  clip-path: var(--outline);
+}
+
+.paper {
+  @include pixel-frame.outline;
+
+  --pixel: 3px;
+
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(10px, layout.unit(16), 18px);
+  background: colors.$paper;
+  box-shadow: inset 0 0 0 4px colors.$paperEdge;
+  clip-path: var(--outline);
+  padding: 6px var(--gutter) var(--gutter);
+}
+
+.emblem + .frame .paper {
+  padding-top: var(--emblem-overlap);
 }
 
 .header {
   position: relative;
   display: grid;
-  justify-items: center;
   align-items: center;
-  flex: none;
-  gap: clamp(6px, layout.unit(12), 16px);
-  color: colors.$paper;
+  min-height: layout.$touchSize;
+  border-bottom: 2px dotted colors.$stitch;
 
   h2 {
-    font-size: clamp(17px, min(5.5vw, 3.2dvh), 25px);
-    line-height: 1.3;
-    text-shadow: 2px 3px colors.$ink;
-
-    &:nth-child(2) {
-      padding: 10px 48px;
-    }
+    font-size: typography.$fontSizeHeading;
+    line-height: 1.4;
+    padding-inline: 24px;
   }
+}
 
-  .close {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: layout.$touchSize;
-    height: layout.$touchSize;
-    color: colors.$ink;
+.close {
+  position: absolute;
+  right: calc(6px - var(--gutter));
+  width: layout.$touchSize;
+  height: layout.$touchSize;
+  display: grid;
+  place-items: center;
+  color: colors.$accent;
+  outline-offset: -5px;
+
+  &:active {
+    translate: 0 2px;
   }
 }
 
@@ -93,57 +154,20 @@
   );
 }
 
-.panel {
-  @include pixel-frame.outline;
-
-  --pixel: 4px;
-
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  min-height: 0;
-  padding: var(--pixel);
-  background: colors.$ink;
-  clip-path: var(--outline);
-}
-
-.paper {
-  @include pixel-frame.outline;
-
-  --pixel: 3px;
-
-  min-width: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: colors.$divider transparent;
-  background: colors.$paper;
-  box-shadow: inset 0 0 0 4px colors.$paperEdge;
-  clip-path: var(--outline);
-  padding: clamp(10px, layout.unit(19), 22px) clamp(14px, 4.7vw, 22px);
-}
-
-.footer {
-  --focus-color: #{colors.$focusOnDark};
-
-  width: 100%;
-  height: calc(var(--bar-height, 84px) + var(--safe, 0px));
-  padding-bottom: var(--safe, 0px);
-  background: colors.$night;
-  display: grid;
-  place-items: center;
-}
-
 .actions {
-  width: min(92vw, 450px);
-
   button {
     flex: 1;
-    height: clamp(50px, 7.6dvh, 65px);
-    font-size: clamp(14px, 4.5vw, 19px);
+    min-width: 0;
+    height: clamp(46px, layout.unit(56), 60px);
+    line-height: 1.4;
 
-    &:only-child {
-      font-size: clamp(11px, 3.55vw, 16px);
-      line-height: 1.4;
+    &:disabled {
+      --color: #{colors.$disabled};
+      --shadow: #{colors.$disabledShadow};
+
+      opacity: 1;
+      color: colors.$muted;
+      filter: none;
     }
 
     img {
@@ -157,28 +181,101 @@
   }
 }
 
-@media (max-height: 620px) {
-  .modal {
-    --emblem-width: 62px;
-  }
-
-  .content {
-    gap: layout.$sm;
-    padding-block: 8px 12px;
-  }
-
-  .paper {
-    padding-block: 10px;
+@container (width < 436px) {
+  .actions button:only-child:not(:has(img)) {
+    font-size: typography.$fontSizeButtonCompact;
   }
 }
 
-@include layout.landscape {
-  .content {
-    padding-block: layout.$sm;
+@container (width < 380px) {
+  .header h2 {
+    font-size: typography.$fontSizeBody;
+  }
+}
+
+@container (width < 340px) {
+  .modal {
+    --gutter: 12px;
   }
 
   .header h2 {
-    padding: 10px 48px;
-    font-size: 17px;
+    padding-inline: 12px 28px;
+    letter-spacing: -0.08em;
+  }
+
+  .actions button:only-child {
+    letter-spacing: -0.1em;
+  }
+
+  .actions button {
+    font-size: typography.$fontSizeButtonCompact;
+  }
+}
+
+@container (height < 590px) {
+  .emblem {
+    display: none;
+  }
+
+  .modal .frame .paper {
+    gap: 8px;
+    padding-block: 4px 12px;
+  }
+}
+
+@container #{layout.$compactColumns} {
+  .modal {
+    width: min(100%, 760px);
+  }
+
+  .actions {
+    justify-self: center;
+    width: min(100%, 420px);
+  }
+}
+
+@container (height < 295px) {
+  .paper:has(input, textarea:not([readonly])) {
+    position: relative;
+    padding-top: layout.$md;
+
+    .header {
+      position: absolute;
+      top: 0;
+      right: var(--gutter);
+      border: 0;
+    }
+
+    h2 {
+      position: absolute;
+      right: 0;
+      clip-path: inset(50%);
+    }
+  }
+}
+
+@container (height < 255px) {
+  .modal .frame .paper {
+    padding-block: 2px 8px;
+    gap: 4px;
+  }
+
+  .header {
+    min-height: 32px;
+  }
+}
+
+@container (height < 225px) and (width >= 420px) {
+  .paper:has(input[autocomplete="name"], textarea:not([readonly])) {
+    grid-template-columns: minmax(0, 1fr) max(216px, 28%);
+    align-items: end;
+
+    .actions {
+      width: 100%;
+    }
+
+    .actions button {
+      font-size: typography.$fontSizeButtonCompact;
+    }
   }
 }

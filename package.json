@@ -5,6 +5,7 @@
   "type": "module",
   "version": "0.1.0",
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "classnames": "^2.5.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
@@ -48,7 +49,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prototype": "tsc && node scripts/prototype.mjs"
+    "prototype": "tsc && node scripts/prototype.mjs",
+    "ui": "tsc && node scripts/prototype.mjs --ui"
   },
   "engines": {
     "node": ">=22.12.0"

@@ -1,20 +1,36 @@
-import { decline, noPreference, questions } from "./GuestForm.config";
+import { decline, guestForm, noPreference } from "config/wedding";
+import type { Question } from "config/wedding.types";
 
-type Question = (typeof questions)[number];
+import type { GuestAnswers } from "./GuestForm.types";
 
-export const getSteps = (visit: string) => (visit === decline ? questions.slice(0, 2) : questions);
+const initialValueByType = {
+  text: () => "",
+  single: () => "",
+  multiple: (): string[] => [],
+};
 
-export const toggleDrink = (selected: string[], option: string) => {
+export const getInitialValues = (): GuestAnswers =>
+  Object.fromEntries(guestForm.map(({ id, type }) => [id, initialValueByType[type]()]));
+
+export const getSteps = (visit: string | string[]) =>
+  visit === decline.label ? guestForm.filter(item => !item.attendeesOnly) : guestForm;
+
+export const toggleOption = (selected: string[], option: string) => {
   if (selected.includes(option)) return selected.filter(item => item !== option);
-  if (option === noPreference) return [noPreference];
+  if (option === noPreference.label) return [option];
 
-  return [...selected.filter(item => item !== noPreference), option];
+  return [...selected.filter(item => item !== noPreference.label), option];
 };
 
 export const formatAnswer = (value: string | string[]) =>
   Array.isArray(value) ? value.join(", ") : value.trim();
 
-export const formatSummary = (
-  steps: readonly Question[],
-  answers: Record<Question["id"], string | string[]>,
-) => steps.map(({ id, label }) => `${label} — ${formatAnswer(answers[id])}`).join("\n");
+export const formatSummary = (steps: Question[], answers: GuestAnswers) =>
+  steps
+    .map(({ id, label }) => {
+      const answer = formatAnswer(answers[id]);
+
+      return answer && `${label} — ${answer}`;
+    })
+    .filter(Boolean)
+    .join("\n");

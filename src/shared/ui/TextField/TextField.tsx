@@ -1,47 +1,76 @@
+import { Field } from "@base-ui/react/field";
 import cn from "classnames";
-import { useId, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 
 import css from "./TextField.module.scss";
 
-type Props = Omit<ComponentProps<"input">, "children"> & {
+type InputProps = Omit<ComponentProps<"input">, "children"> & {
+  multiline?: false;
+  rows?: never;
+  cols?: never;
+  wrap?: never;
+};
+
+type TextareaProps = Omit<ComponentProps<"textarea">, "children"> & {
+  multiline: true;
+};
+
+type Props = {
   label: string;
   hint?: string;
   error?: string;
-};
+} & (InputProps | TextareaProps);
 
-export const TextField = ({ label, hint, error, id, className, ...props }: Props) => {
-  const generatedId = useId();
-  const inputId = id ?? generatedId;
+export const TextField = ({
+  label,
+  hint,
+  error,
+  disabled,
+  className,
+  id,
+  name,
+  value,
+  defaultValue,
+  "aria-describedby": describedBy,
+  ...props
+}: Props) => {
+  let control;
 
-  const description = [
-    props["aria-describedby"],
-    hint && `${inputId}-hint`,
-    error && `${inputId}-error`,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  if (props.multiline) {
+    const { multiline, rows = 4, ...textarea } = props;
+
+    control = <textarea aria-multiline={multiline} rows={rows} {...textarea} />;
+  } else {
+    const { multiline, ...input } = props;
+
+    control = <input aria-multiline={multiline} {...input} />;
+  }
 
   return (
-    <div className={cn("text-left text-muted", css.field)}>
-      <label className="text-label" htmlFor={inputId}>
-        {label}
-      </label>
+    <Field.Root
+      className={cn("text-left text-muted", css.field)}
+      disabled={disabled}
+      invalid={Boolean(error)}
+    >
+      <Field.Label className="text-label">{label}</Field.Label>
 
-      <input
-        {...props}
-        id={inputId}
+      <Field.Control
+        id={id}
+        name={name}
+        value={value}
+        defaultValue={defaultValue}
+        aria-describedby={describedBy}
+        render={control}
         className={cn("text-body", css.input, className)}
-        aria-invalid={error ? true : props["aria-invalid"]}
-        aria-describedby={description || undefined}
       />
 
-      {hint && <span id={`${inputId}-hint`}>{hint}</span>}
+      {hint && <Field.Description>{hint}</Field.Description>}
 
       {error && (
-        <span className="text-danger" id={`${inputId}-error`} role="alert">
+        <Field.Error match className="text-danger" role="alert">
           {error}
-        </span>
+        </Field.Error>
       )}
-    </div>
+    </Field.Root>
   );
 };

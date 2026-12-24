@@ -1,5 +1,6 @@
 @use "shared/styles/colors";
 @use "shared/styles/layout";
+@use "shared/styles/typography";
 
 .bar {
   --focus-color: #{colors.$focusOnDark};
@@ -48,6 +49,8 @@
     width: 85%;
     height: 86%;
     object-fit: contain;
+    opacity: 0.6;
+    transition: opacity 180ms ease-out;
   }
 
   &:first-child,
@@ -61,22 +64,20 @@
 }
 
 .earned img {
+  opacity: 1;
   filter: drop-shadow(0 0 5px colors.$rewardGlow);
   animation: pop 450ms ease-out;
 }
 
 .arrows {
+  container-type: inline-size;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 3%;
-  height: 100%;
 
   button {
     flex: 1;
     touch-action: none;
     height: 100%;
-    font-size: clamp(14px, layout.unit(19), 23px);
 
     &:last-child img {
       transform: scaleX(-1);
@@ -89,7 +90,18 @@
 
   .label {
     padding-inline: 0.5em;
-    letter-spacing: -0.06em;
+  }
+}
+
+@container (width < 300px) {
+  .arrows button {
+    font-size: typography.$fontSizeButtonCompact;
+  }
+}
+
+@container (width >= 390px) {
+  .arrows button {
+    font-size: typography.$fontSizeButtonLarge;
   }
 }
 
@@ -110,9 +122,5 @@
 
   .stage {
     height: 75%;
-  }
-
-  .arrows button {
-    font-size: 13px;
   }
 }
