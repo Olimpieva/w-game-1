@@ -1,11 +1,11 @@
 import background from "assets/game/wedding.png";
-import heart from "assets/ui/heart.png";
+import love from "assets/ui/love.png";
 
 export const wedding = {
   id: "wedding",
   title: "Свадьба",
   background,
-  icon: heart,
+  icon: love,
   archOffset: 980,
   groomOffset: 68,
   earned: "встреча с невестой",

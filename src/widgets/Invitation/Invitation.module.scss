@@ -1,7 +1,10 @@
 @use "shared/styles/colors";
 @use "shared/styles/layout";
+@use "shared/styles/typography";
 
 .header {
+  --caption-size: #{typography.$fontSizeCaption};
+
   position: absolute;
   top: calc(var(--top) + layout.unit(16));
   inset-inline: 0;
@@ -12,24 +15,24 @@
 
   button {
     pointer-events: auto;
-    width: max(196px, layout.unit(242));
-    font-size: max(12px, layout.unit(14));
-  }
-}
+    font-size: var(--caption-size);
+    outline-offset: 0;
 
-.hidden {
-  visibility: hidden;
+    img {
+      height: 1.25em;
+      margin-left: 0.4em;
+    }
+  }
 }
 
 .names {
   margin: layout.unit(18) 0 layout.unit(8);
   color: colors.$paper;
-  font-size: layout.unit(32);
-  font-weight: normal;
   text-shadow: 2px 3px colors.$ink;
 }
 
 .details {
+  width: 17em;
   margin-top: layout.unit(7);
   height: max(35px, layout.unit(38));
 
@@ -38,34 +41,27 @@
     position: absolute;
     inset: -5px 0;
   }
-
-  img {
-    height: 1.25em;
-    margin-left: 0.4em;
-  }
 }
 
-@media (max-height: 700px) {
+@media (width >= 460px) and (height >= 740px) {
   .header {
-    --unit: min(var(--width-unit), calc(var(--available-height) / 895));
+    --caption-size: #{typography.$fontSizeBody};
+
+    font-size: typography.$fontSizeHeading;
   }
 }
 
 @include layout.landscape {
   .header {
-    --unit: inherit;
     top: calc(var(--top) + 7px);
 
     button {
-      width: 188px;
       height: 32px;
-      font-size: 11px;
     }
   }
 
   .names {
     margin: 0 0 3px;
-    font-size: 22px;
   }
 
   .details {

@@ -3,12 +3,12 @@
 .game {
   width: 100%;
   height: 100%;
-  background: colors.$sky url("../../assets/game/daylight.png") center / 100% 100%;
 }
 
 .scene {
   width: 100%;
   height: calc(100% - var(--bar-height) - var(--safe));
+  background-color: colors.$sky;
 }
 
 .retry {

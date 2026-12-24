@@ -25,7 +25,7 @@ export const renderScene = (
   width: number,
   height: number,
   time: number,
-  { reduced, paused }: { reduced: boolean; paused: boolean },
+  { reduced, backgroundOnly }: { reduced: boolean; backgroundOnly: boolean },
 ) => {
   const clock = reduced ? 0 : time;
   const sceneHeight = Math.round(Math.min(height * 0.662, width * 1.24));
@@ -35,12 +35,8 @@ export const renderScene = (
   const toScreen = (x: number) => Math.round((x - camera) * scale);
   const light = getSunset(player.x) + getDusk(player.x) + getNight(player.x);
 
-  const heroSize = Math.round(Math.min(sceneHeight * 0.357, width * 0.44));
-  const baseline = top + sceneHeight * 0.921;
-
   drawSky(ctx, images, width, top + sceneHeight * 0.54, clock, camera, light);
 
-  // Полупрозрачный правый край панорамы ложится поверх следующей улицы.
   for (const stage of stagesFromEnd) {
     const image = images[stage.id];
     const x = toScreen(stage.start);
@@ -63,7 +59,10 @@ export const renderScene = (
     height - pavementY,
   );
 
-  if (paused) return undefined;
+  if (backgroundOnly) return undefined;
+
+  const heroSize = Math.round(Math.min(sceneHeight * 0.357, width * 0.44));
+  const baseline = top + sceneHeight * 0.921;
 
   const archVisible = drawWedding(
     ctx,
@@ -86,12 +85,14 @@ export const renderScene = (
   }
 
   const heroX = toScreen(player.x);
-
-  drawHero(ctx, images, player, heroX, baseline, heroSize);
+  const heroTop = drawHero(ctx, images, player, heroX, baseline, heroSize);
 
   if (!reduced && player.pickupTime !== null) {
     drawPickupEffect(ctx, images, heroX, baseline, heroSize, time - player.pickupTime);
   }
 
-  return archVisible;
+  return {
+    archVisible,
+    hint: player.stride === 0 ? { x: heroX, y: heroTop } : undefined,
+  };
 };

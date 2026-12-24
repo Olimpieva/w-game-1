@@ -1,7 +1,6 @@
 import cn from "classnames";
 
 import arrow from "assets/ui/arrow.png";
-import love from "assets/ui/love.png";
 import { stages } from "entities/stage";
 import { PixelButton } from "shared/ui";
 
@@ -13,14 +12,15 @@ import css from "./Controls.module.scss";
 type Props = {
   progress: ReturnType<typeof useGameLoop>["progress"];
   bind: ReturnType<typeof useMovement>["bind"];
+  paused: boolean;
 };
 
-export const Controls = ({ progress, bind }: Props) => {
+export const Controls = ({ progress, bind, paused }: Props) => {
   const { stage, collected } = progress;
 
   return (
     <footer className={css.bar}>
-      <div className={css.panel}>
+      <div className={css.panel} inert={paused}>
         <ol className={cn("row gap-0", css.progress)} aria-label="Этапы пути">
           {stages.map((item, index) => {
             const { id, title, icon } = item;
@@ -34,7 +34,7 @@ export const Controls = ({ progress, bind }: Props) => {
                 className={cn(css.stage, current && css.current, reward && css.earned)}
               >
                 <img
-                  src={id === "wedding" && reward ? love : icon}
+                  src={icon}
                   alt={reward ? `${title}, ${item.earned}` : title}
                   draggable={false}
                 />

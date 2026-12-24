@@ -29,6 +29,7 @@ export const WeddingDetails = ({ open, onClose, onConfirm }: Props) => (
     open={open}
     onClose={onClose}
     title="Детали свадьбы"
+    className={css.card}
     icon={<WeddingEmblem />}
     actions={
       <PixelButton tone="green" onClick={onConfirm} aria-haspopup="dialog">
@@ -36,22 +37,22 @@ export const WeddingDetails = ({ open, onClose, onConfirm }: Props) => (
       </PixelButton>
     }
   >
-    <div className={cn("font-plex", css.details)}>
-      <div className={cn("row fw-600", css.date)}>
+    <div className={cn("font-pt", css.details)}>
+      <div className={cn("row font-plex", css.date)}>
         <img src={calendar} alt="" />
         {weddingDate}
       </div>
 
-      <div className={cn("row", css.place)}>
+      <div className="row">
         <img src={pin} alt="" />
 
         <div className="stack gap-4">
-          <p className="fw-600">
+          <p className="font-plex">
             {weddingData.venueType}
             <br />
             {weddingData.venue}
           </p>
-          <p className={css.address}>{weddingData.address}</p>
+          <p className={cn("text-balance", css.address)}>{weddingData.address}</p>
         </div>
       </div>
 
@@ -61,7 +62,7 @@ export const WeddingDetails = ({ open, onClose, onConfirm }: Props) => (
 
           return (
             <div className="row" key={id}>
-              <dt className="row font-pixel text-accent">
+              <dt className="row fw-700">
                 <img src={icons[id]} alt="" />
                 <time dateTime={time}>{time}</time>
               </dt>
@@ -71,7 +72,7 @@ export const WeddingDetails = ({ open, onClose, onConfirm }: Props) => (
         })}
       </dl>
 
-      <div className={cn("text-center", css.dressCode)}>
+      <div className={cn("row gap-4", css.dressCode)}>
         <p className="font-pixel">Дресс-код</p>
         <DressCodePalette />
       </div>

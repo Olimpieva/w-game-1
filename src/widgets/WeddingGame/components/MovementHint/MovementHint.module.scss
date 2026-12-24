@@ -1,0 +1,116 @@
+@use "shared/styles/colors";
+@use "shared/styles/layout";
+@use "shared/styles/pixel-frame";
+@use "shared/styles/typography";
+
+.hint {
+  @include typography.PTMonoFont(700);
+
+  --offset: min(96px, 50vw - var(--hero-x));
+
+  position: absolute;
+  left: calc(var(--hero-x) + var(--offset));
+  translate: -50% calc(-100% - 18px);
+  width: min(86%, 360px);
+  padding: layout.$sm;
+  isolation: isolate;
+  color: colors.$paper;
+  font-size: typography.$fontSizeHeading;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(3px 0 colors.$orchid) drop-shadow(-3px 0 colors.$orchid)
+    drop-shadow(0 3px colors.$orchid) drop-shadow(0 -3px colors.$orchid)
+    drop-shadow(0 3px colors.$ink);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    background: colors.$night;
+  }
+
+  &::before {
+    @include pixel-frame.outline;
+
+    --pixel: 3px;
+
+    inset: 0;
+    clip-path: var(--outline);
+  }
+
+  &::after {
+    left: calc(50% - var(--offset));
+    top: calc(100% - 1px);
+    width: 20px;
+    height: 12px;
+    translate: -50% 0;
+    clip-path: path("M0 0H20V4H16V8H12V12H8V8H4V4H0Z");
+  }
+}
+
+.forward {
+  @include typography.PixelFont;
+  @include pixel-frame.outline;
+
+  --pixel: 2px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: layout.$sm;
+  vertical-align: middle;
+  width: 9.5em;
+  height: 2.4em;
+  margin-right: layout.$xs;
+  padding-bottom: layout.$xs;
+  color: colors.$ink;
+  font-size: typography.$fontSizeButtonCompact;
+  background: colors.$lime;
+  box-shadow:
+    inset 0 -4px colors.$limeShadow,
+    inset 2px 2px colors.$highlight,
+    inset -2px -6px colors.$shade;
+  clip-path: var(--outline);
+
+  img {
+    height: 1.2em;
+    transform: scaleX(-1);
+  }
+}
+
+@media (width < 370px), (height < 600px) {
+  .hint {
+    font-size: typography.$fontSizeBody;
+    width: min(92%, 310px);
+  }
+}
+
+@media (width < 290px), (height < 380px) {
+  .hint {
+    font-size: typography.$fontSizeCaption;
+    padding: layout.$xs;
+    width: min(94%, 240px);
+  }
+
+  .forward {
+    height: 2em;
+  }
+}
+
+@media (height < 316px), (orientation: portrait) and (height < 460px) {
+  .hint {
+    left: calc(var(--hero-x) + 32px);
+    max-width: 46%;
+    translate: 0 -25%;
+
+    &::after {
+      left: -5px;
+      top: 25%;
+      translate: -50% -50%;
+      rotate: 90deg;
+    }
+  }
+}

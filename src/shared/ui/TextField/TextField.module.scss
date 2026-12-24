@@ -19,6 +19,12 @@
   background: colors.$field;
   color: colors.$ink;
 
+  &:focus {
+    border-color: colors.$focus;
+    outline: 1px solid colors.$focus;
+    outline-offset: -3px;
+  }
+
   &[aria-invalid="true"] {
     border-color: colors.$danger;
   }

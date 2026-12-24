@@ -1,3 +1,4 @@
+import chevron from "assets/ui/chevron.png";
 import calendar from "assets/ui/date.png";
 import { weddingData, weddingDate } from "config/wedding";
 import type { Checkpoint } from "entities/stage";
@@ -32,7 +33,7 @@ const messages = {
     <>
       <p className={css.caption}>{weddingData.venueType}</p>
       <p>{weddingData.venue}</p>
-      <p className={css.address}>{weddingData.address}</p>
+      <p className={css.caption}>{weddingData.address}</p>
     </>
   ),
   medal: (
@@ -66,6 +67,7 @@ export const InvitationMessage = ({ checkpoint, onConfirm }: Props) => (
           aria-haspopup="dialog"
         >
           Подтвердить присутствие
+          <img src={chevron} alt="" />
         </PixelButton>
       ) : (
         messages[checkpoint]

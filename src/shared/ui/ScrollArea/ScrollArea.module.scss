@@ -1,0 +1,35 @@
+@use "shared/styles/colors";
+@use "shared/styles/layout";
+
+.root {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.viewport {
+  position: relative;
+  overscroll-behavior: none;
+  touch-action: pan-y pinch-zoom;
+  padding-inline: layout.$xs;
+  outline-offset: -3px;
+
+  &[data-has-overflow-y] {
+    padding-right: layout.$lg;
+    mask-image: linear-gradient(
+      transparent,
+      black min(16px, var(--scroll-area-overflow-y-start)),
+      black calc(100% - min(16px, var(--scroll-area-overflow-y-end))),
+      transparent
+    );
+  }
+}
+
+.track {
+  width: 5px;
+  background-color: colors.$paperEdge;
+}
+
+.thumb {
+  background-color: colors.$accent;
+}

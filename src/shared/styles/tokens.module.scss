@@ -1,6 +1,9 @@
 @use "colors";
+@use "layout";
 
 :export {
+  mobile: #{layout.$mobile};
+
   ink: colors.$ink;
   paper: colors.$paper;
   night: colors.$night;

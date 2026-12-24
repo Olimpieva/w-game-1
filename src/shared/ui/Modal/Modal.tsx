@@ -1,15 +1,18 @@
+import { Dialog } from "@base-ui/react/dialog";
+import { Drawer } from "@base-ui/react/drawer";
+import { useMediaQuery } from "@base-ui/react/unstable-use-media-query";
 import cn from "classnames";
-import { useEffect, useId, useRef, type PropsWithChildren, type ReactNode } from "react";
-
-import { PixelButton } from "../PixelButton";
+import { useRef, type PropsWithChildren, type ReactNode } from "react";
 
 import css from "./Modal.module.scss";
+import tokens from "shared/styles/tokens.module.scss";
 
 type Props = {
   open: boolean;
   onClose: () => void;
   title: string;
   icon?: ReactNode;
+  className?: string;
   actions?: ReactNode;
 };
 
@@ -18,57 +21,62 @@ export const Modal = ({
   onClose,
   title,
   icon,
+  className,
   actions,
   children,
 }: PropsWithChildren<Props>) => {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
+  const popupRef = useRef<HTMLDivElement>(null);
+  const isDrawer = useMediaQuery(tokens.mobile, { noSsr: true });
+  const Overlay = isDrawer ? Drawer : Dialog;
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
+  const viewport = (
+    <Overlay.Viewport className={cn(css.viewport, isDrawer && css.mobile)}>
+      <Overlay.Popup
+        ref={popupRef}
+        initialFocus={popupRef}
+        className={cn("text-body", css.modal, className)}
+      >
+        {icon && <div className={css.emblem}>{icon}</div>}
 
-    if (!dialog || !open) return undefined;
+        <div className={css.frame}>
+          <div className={css.paper}>
+            <header className={css.header}>
+              <Overlay.Title className="font-pixel text-center">{title}</Overlay.Title>
 
-    dialog.showModal();
+              <Overlay.Close className={css.close} aria-label="Закрыть окно">
+                <span className={css.cross} />
+              </Overlay.Close>
+            </header>
 
-    return () => dialog.close();
-  }, [open]);
+            {children}
+
+            {actions && (
+              <footer className={cn("row", css.actions)} data-base-ui-swipe-ignore="">
+                {actions}
+              </footer>
+            )}
+          </div>
+        </div>
+      </Overlay.Popup>
+    </Overlay.Viewport>
+  );
 
   return (
-    <dialog
-      className={cn("text-body", css.modal, Boolean(actions) && css.screen)}
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      onCancel={event => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={event => {
-        if (event.target === event.currentTarget) onClose();
+    <Overlay.Root
+      open={open}
+      onOpenChange={next => {
+        if (!next) onClose();
       }}
     >
-      <div className={css.content}>
-        <header className={css.header}>
-          <PixelButton className={css.close} aria-label="Закрыть окно" onClick={onClose}>
-            <span className={css.cross} />
-          </PixelButton>
+      <Overlay.Portal>
+        <Overlay.Backdrop className={css.backdrop} />
 
-          {icon}
-          <h2 className="font-pixel text-center" id={titleId}>
-            {title}
-          </h2>
-        </header>
-
-        <div className={css.panel}>
-          <div className={css.paper}>{children}</div>
-        </div>
-      </div>
-
-      {actions && (
-        <footer className={css.footer}>
-          <div className={cn("row", css.actions)}>{actions}</div>
-        </footer>
-      )}
-    </dialog>
+        {isDrawer ? (
+          <Drawer.VirtualKeyboardProvider>{viewport}</Drawer.VirtualKeyboardProvider>
+        ) : (
+          viewport
+        )}
+      </Overlay.Portal>
+    </Overlay.Root>
   );
 };

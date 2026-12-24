@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { advance, createPlayer, type Player } from "entities/player";
 import { getStage } from "entities/stage";
@@ -9,11 +9,15 @@ import { renderScene } from "../scene/render";
 
 const createFrame = () => ({ player: createPlayer(), time: 0 });
 
-const getProgress = ({ x, lastReward, collected }: Player, archVisible = false) =>
+const getProgress = (
+  { x, lastReward, collected }: Player,
+  scene?: ReturnType<typeof renderScene>,
+) =>
   ({
     stage: getStage(x),
-    checkpoint: archVisible ? "wedding" : (lastReward ?? "start"),
+    checkpoint: scene?.archVisible ? "wedding" : (lastReward ?? "start"),
     collected,
+    hint: scene?.hint,
   }) as const;
 
 export const useGameLoop = (paused: boolean) => {
@@ -42,7 +46,7 @@ export const useGameLoop = (paused: boolean) => {
     };
   }, [attempt]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const view = canvasRef.current;
 
     if (!view || !images) return undefined;
@@ -68,19 +72,21 @@ export const useGameLoop = (paused: boolean) => {
 
       const { player, time } = frameRef.current;
 
-      const archVisible = renderScene(ctx, images, player, width, height, time, {
+      const scene = renderScene(ctx, images, player, width, height, time, {
         reduced: motion.matches,
-        paused,
+        backgroundOnly: paused,
       });
 
-      if (paused) return;
+      if (!scene) return;
 
-      const next = getProgress(player, archVisible);
+      const next = getProgress(player, scene);
 
       if (
         next.stage !== lastProgress?.stage ||
         next.checkpoint !== lastProgress.checkpoint ||
-        next.collected !== lastProgress.collected
+        next.collected !== lastProgress.collected ||
+        next.hint?.x !== lastProgress.hint?.x ||
+        next.hint?.y !== lastProgress.hint?.y
       ) {
         lastProgress = next;
         setProgress(next);
@@ -92,10 +98,16 @@ export const useGameLoop = (paused: boolean) => {
 
       width = view.clientWidth;
       height = view.clientHeight;
-      view.width = Math.round(width * ratio);
-      view.height = Math.round(height * ratio);
 
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const pixelWidth = Math.round(width * ratio);
+      const pixelHeight = Math.round(height * ratio);
+
+      if (view.width !== pixelWidth || view.height !== pixelHeight) {
+        view.width = pixelWidth;
+        view.height = pixelHeight;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
+
       draw();
     };
 
@@ -105,6 +117,11 @@ export const useGameLoop = (paused: boolean) => {
       const controls = inputRef.current;
       const state = frameRef.current;
       const idle = !controls.held && !controls.step && !state.player.moving;
+
+      if (idle && motion.matches) {
+        previous = timestamp;
+        return;
+      }
 
       if (idle && timestamp - previous < 40) return;
 
@@ -120,12 +137,14 @@ export const useGameLoop = (paused: boolean) => {
 
     const observer = new ResizeObserver(resize);
 
+    motion.addEventListener("change", draw);
     observer.observe(view);
     resize();
 
     if (!paused) raf = requestAnimationFrame(frame);
 
     return () => {
+      motion.removeEventListener("change", draw);
       observer.disconnect();
       cancelAnimationFrame(raf);
     };
@@ -136,5 +155,5 @@ export const useGameLoop = (paused: boolean) => {
     setAttempt(value => value + 1);
   };
 
-  return { canvasRef, progress, bind, failed, retry };
+  return { canvasRef, progress, bind, paused, failed, retry };
 };
