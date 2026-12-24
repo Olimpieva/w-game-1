@@ -8,6 +8,7 @@
   gap: layout.unit(8);
   min-height: max(68px, layout.unit(101));
   text-wrap: balance;
+  white-space: pre-line;
   line-height: 1.5;
   animation: appear 280ms ease-out;
 }

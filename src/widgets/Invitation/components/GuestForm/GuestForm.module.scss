@@ -30,7 +30,7 @@
     text-wrap: balance;
   }
 
-  input[autocomplete="name"],
+  input[autocomplete],
   textarea {
     font-size: typography.$fontSizeBody;
     box-shadow: inset 0 3px colors.$shade;

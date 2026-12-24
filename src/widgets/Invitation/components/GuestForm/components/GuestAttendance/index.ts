@@ -1,1 +1,0 @@
-export { GuestAttendance } from "./GuestAttendance";

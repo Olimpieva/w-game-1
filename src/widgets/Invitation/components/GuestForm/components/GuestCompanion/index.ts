@@ -1,1 +1,0 @@
-export { GuestCompanion } from "./GuestCompanion";

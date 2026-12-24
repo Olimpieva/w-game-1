@@ -38,7 +38,10 @@ export const renderScene = (
   drawSky(ctx, images, width, top + sceneHeight * 0.54, clock, camera, light);
 
   for (const stage of stagesFromEnd) {
-    const image = images[stage.id];
+    const image = images.backgrounds[stage.id];
+
+    if (!image) continue;
+
     const x = toScreen(stage.start);
     const sceneWidth = Math.ceil(image.width * scale);
 
@@ -94,5 +97,6 @@ export const renderScene = (
   return {
     archVisible,
     hint: player.stride === 0 ? { x: heroX, y: heroTop } : undefined,
+    viewEnd: camera + width / scale,
   };
 };

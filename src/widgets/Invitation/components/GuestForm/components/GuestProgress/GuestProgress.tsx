@@ -2,12 +2,13 @@ import cn from "classnames";
 
 import emptyHeart from "assets/ui/heart-empty.svg";
 import love from "assets/ui/love.png";
+import type { Question } from "config/wedding.types";
 
 import css from "./GuestProgress.module.scss";
 
 type Props = {
   step: number;
-  steps: readonly { id: string }[];
+  steps: Question[];
 };
 
 export const GuestProgress = ({ step, steps }: Props) => {

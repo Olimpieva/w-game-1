@@ -13,16 +13,10 @@ type Props = {
   onConfirm: () => void;
 };
 
-const { guests } = weddingData.schedule;
+const [firstEvent] = weddingData.schedule;
 
 const messages = {
-  start: (
-    <p>
-      Приглашаем вас
-      <br />
-      на нашу свадьбу!
-    </p>
-  ),
+  start: <p>{weddingData.invitation}</p>,
   bear: (
     <>
       <img className={css.calendar} src={calendar} alt="" />
@@ -38,7 +32,7 @@ const messages = {
   ),
   medal: (
     <p>
-      {guests.title} в {guests.time}
+      {firstEvent.title} в {firstEvent.time}
     </p>
   ),
   diploma: (
@@ -48,12 +42,7 @@ const messages = {
       <DressCodePalette />
     </div>
   ),
-  briefcase: (
-    <p className={css.greeting}>
-      Будем рады <br />
-      вас видеть!
-    </p>
-  ),
+  briefcase: <p className={css.greeting}>{weddingData.greeting}</p>,
 };
 
 export const InvitationMessage = ({ checkpoint, onConfirm }: Props) => (

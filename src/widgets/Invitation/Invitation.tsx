@@ -26,7 +26,9 @@ export const Invitation = ({ checkpoint, dialog, onDialogChange }: Props) => {
       <header className={cn("stack gap-0 text-center", css.header)} inert={dialog !== null}>
         <WeddingEmblem />
 
-        <h1 className={cn("text-title", css.names)}>{weddingData.names}</h1>
+        <h1 className={cn("text-title", css.names)}>
+          {weddingData.groom} и {weddingData.bride}
+        </h1>
 
         <InvitationMessage checkpoint={checkpoint} onConfirm={confirm} />
 

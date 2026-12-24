@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { advance, createPlayer, type Player } from "entities/player";
-import { getStage } from "entities/stage";
+import { getStage, stages } from "entities/stage";
 
 import { useMovement } from "./useMovement";
-import { loadImages, type Images } from "../scene/images";
+import { loadBackgrounds, loadImages, type Images } from "../scene/images";
 import { renderScene } from "../scene/render";
 
 const createFrame = () => ({ player: createPlayer(), time: 0 });
@@ -24,6 +24,7 @@ export const useGameLoop = (paused: boolean) => {
   const { inputRef, bind } = useMovement(paused);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef(createFrame());
+  const ratioRef = useRef(0);
 
   const [images, setImages] = useState<Images | null>(null);
   const [progress, setProgress] = useState(() => getProgress(createPlayer()));
@@ -34,8 +35,11 @@ export const useGameLoop = (paused: boolean) => {
     let disposed = false;
 
     loadImages()
-      .then(sprites => {
-        if (!disposed) setImages(sprites);
+      .then(async sprites => {
+        if (disposed) return;
+
+        setImages(sprites);
+        await loadBackgrounds(sprites);
       })
       .catch(() => {
         if (!disposed) setFailed(true);
@@ -65,6 +69,7 @@ export const useGameLoop = (paused: boolean) => {
     let height = 0;
     let raf = 0;
     let previous = 0;
+    let viewEnd = Infinity;
     let lastProgress: ReturnType<typeof getProgress> | undefined;
 
     const draw = () => {
@@ -78,6 +83,8 @@ export const useGameLoop = (paused: boolean) => {
       });
 
       if (!scene) return;
+
+      viewEnd = scene.viewEnd;
 
       const next = getProgress(player, scene);
 
@@ -102,10 +109,11 @@ export const useGameLoop = (paused: boolean) => {
       const pixelWidth = Math.round(width * ratio);
       const pixelHeight = Math.round(height * ratio);
 
-      if (view.width !== pixelWidth || view.height !== pixelHeight) {
+      if (view.width !== pixelWidth || view.height !== pixelHeight || ratioRef.current !== ratio) {
         view.width = pixelWidth;
         view.height = pixelHeight;
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ratioRef.current = ratio;
       }
 
       draw();
@@ -129,7 +137,10 @@ export const useGameLoop = (paused: boolean) => {
       previous = timestamp;
       state.time += dt;
 
-      state.player = advance(state.player, controls, dt, state.time);
+      const blocked = stages.find(stage => !images.backgrounds[stage.id]);
+      const limit = blocked ? state.player.x + blocked.start - viewEnd : Infinity;
+
+      state.player = advance(state.player, controls, dt, state.time, limit);
       controls.step = Math.sign(controls.step) * Math.max(0, Math.abs(controls.step) - dt);
 
       draw();

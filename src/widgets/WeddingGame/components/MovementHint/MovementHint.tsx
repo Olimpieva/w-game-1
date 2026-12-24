@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import arrow from "assets/ui/arrow.png";
+import { weddingData } from "config/wedding";
 
 import css from "./MovementHint.module.scss";
 
@@ -18,6 +19,6 @@ export const MovementHint = ({ x, y }: Props) => (
     </kbd>
     ,
     <br />
-    чтобы Дима дошёл до Ани.
+    чтобы {weddingData.groom} дошёл до {weddingData.brideGenitive}.
   </p>
 );
