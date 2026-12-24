@@ -1,0 +1,1 @@
+export { DressCodePalette } from "./DressCodePalette";

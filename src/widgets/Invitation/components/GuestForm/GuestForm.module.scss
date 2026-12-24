@@ -1,0 +1,82 @@
+@use "shared/styles/colors";
+@use "shared/styles/layout";
+@use "shared/styles/typography";
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(8px, layout.unit(15), 20px);
+}
+
+.form {
+  legend,
+  label[for] {
+    @include typography.IBMPlexMonoFont;
+
+    font-size: clamp(18px, 5.4vw, 22px);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  input,
+  .choices label {
+    @include typography.IBMPlexMonoFont(400);
+  }
+
+  input[autocomplete="name"] {
+    font-size: 18px;
+    box-shadow: inset 0 3px colors.$shade;
+  }
+}
+
+.choices {
+  min-width: 0;
+  border: 0;
+
+  legend span {
+    display: block;
+    margin-top: layout.$xs;
+  }
+
+  label {
+    min-height: clamp(layout.$touchSize, layout.unit(58), 62px);
+    gap: clamp(8px, 2.8vw, 14px);
+    font-size: clamp(15px, 4.35vw, 18px);
+    line-height: 1.25;
+  }
+
+  label + label {
+    border-top: 2px dotted colors.$stitch;
+  }
+
+  img {
+    width: clamp(30px, 9.5vw, 40px);
+    height: clamp(32px, 5dvh, 44px);
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+
+  input {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 2px solid colors.$border;
+    border-radius: 0;
+    background: colors.$field;
+    box-shadow: 1px 2px colors.$ink;
+
+    &:checked {
+      background: colors.$accent;
+    }
+
+    &:checked::after {
+      content: "";
+      width: 14px;
+      height: 12px;
+      background: colors.$paper;
+      clip-path: path("M0 4H2V6H4V8H6V6H8V4H10V2H12V0H14V4H12V6H10V8H8V10H6V12H4V10H2V8H0Z");
+    }
+  }
+}

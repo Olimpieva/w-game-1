@@ -2,11 +2,11 @@ import cn from "classnames";
 
 import arrow from "assets/ui/arrow.png";
 import love from "assets/ui/love.png";
+import { stages } from "entities/stage";
 import { PixelButton } from "shared/ui";
 
-import type { useGameLoop } from "../hooks/useGameLoop";
-import type { useMovement } from "../hooks/useMovement";
-import { stages } from "../WeddingGame.config";
+import type { useGameLoop } from "../../hooks/useGameLoop";
+import type { useMovement } from "../../hooks/useMovement";
 
 import css from "./Controls.module.scss";
 

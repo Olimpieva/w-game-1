@@ -1,0 +1,8 @@
+@use "shared/styles/colors";
+
+.answer {
+  border: 2px solid colors.$border;
+  border-radius: 0;
+  background: colors.$field;
+  resize: vertical;
+}

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
+import { advance, createPlayer, type Player } from "entities/player";
+import { getStage } from "entities/stage";
+
+import { useMovement } from "./useMovement";
 import { loadImages, type Images } from "../scene/images";
 import { renderScene } from "../scene/render";
-import type { Player } from "../WeddingGame.types";
-import { advance, createPlayer, getStage } from "../WeddingGame.utils";
-import { useMovement } from "./useMovement";
 
 const createFrame = () => ({ player: createPlayer(), time: 0 });
 
@@ -67,7 +68,13 @@ export const useGameLoop = (paused: boolean) => {
 
       const { player, time } = frameRef.current;
 
-      const archVisible = renderScene(ctx, images, player, width, height, time, motion.matches);
+      const archVisible = renderScene(ctx, images, player, width, height, time, {
+        reduced: motion.matches,
+        paused,
+      });
+
+      if (paused) return;
+
       const next = getProgress(player, archVisible);
 
       if (

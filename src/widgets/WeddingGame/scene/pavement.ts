@@ -1,4 +1,4 @@
-import { ROUTE } from "../WeddingGame.config";
+import { ROUTE } from "entities/stage";
 
 import tokens from "shared/styles/tokens.module.scss";
 

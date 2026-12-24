@@ -1,0 +1,1 @@
+export { WeddingDetails } from "./WeddingDetails";

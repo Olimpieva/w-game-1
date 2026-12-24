@@ -1,6 +1,8 @@
 import cn from "classnames";
 import { useEffect, useId, useRef, type PropsWithChildren, type ReactNode } from "react";
 
+import { PixelButton } from "../PixelButton";
+
 import css from "./Modal.module.scss";
 
 type Props = {
@@ -8,9 +10,17 @@ type Props = {
   onClose: () => void;
   title: string;
   icon?: ReactNode;
+  actions?: ReactNode;
 };
 
-export const Modal = ({ open, onClose, title, icon, children }: PropsWithChildren<Props>) => {
+export const Modal = ({
+  open,
+  onClose,
+  title,
+  icon,
+  actions,
+  children,
+}: PropsWithChildren<Props>) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -26,7 +36,7 @@ export const Modal = ({ open, onClose, title, icon, children }: PropsWithChildre
 
   return (
     <dialog
-      className={cn("text-body", css.modal)}
+      className={cn("text-body", css.modal, Boolean(actions) && css.screen)}
       ref={dialogRef}
       aria-labelledby={titleId}
       onCancel={event => {
@@ -38,22 +48,27 @@ export const Modal = ({ open, onClose, title, icon, children }: PropsWithChildre
       }}
     >
       <div className={css.content}>
-        <button
-          className={cn("text-muted", css.close)}
-          type="button"
-          aria-label="Закрыть окно"
-          onClick={onClose}
-        />
-
         <header className={css.header}>
+          <PixelButton className={css.close} aria-label="Закрыть окно" onClick={onClose}>
+            <span className={css.cross} />
+          </PixelButton>
+
           {icon}
-          <h2 className="text-title" id={titleId}>
+          <h2 className="font-pixel text-center" id={titleId}>
             {title}
           </h2>
         </header>
 
-        {children}
+        <div className={css.panel}>
+          <div className={css.paper}>{children}</div>
+        </div>
       </div>
+
+      {actions && (
+        <footer className={css.footer}>
+          <div className={cn("row", css.actions)}>{actions}</div>
+        </footer>
+      )}
     </dialog>
   );
 };

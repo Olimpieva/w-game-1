@@ -29,3 +29,7 @@
     --unit: calc((100cqh - var(--safe)) / 640);
   }
 }
+
+.frame.paused {
+  --bar-height: clamp(68px, #{layout.unit(92)}, 100px);
+}

@@ -1,3 +1,4 @@
+import cn from "classnames";
 import { useState } from "react";
 
 import { Invitation, useGameLoop, WeddingGame, type InvitationDialog } from "widgets";
@@ -10,7 +11,7 @@ export const MainPage = () => {
 
   return (
     <main className={css.page}>
-      <div className={css.frame}>
+      <div className={cn(css.frame, dialog && css.paused)}>
         <Invitation
           checkpoint={game.progress.checkpoint}
           dialog={dialog}

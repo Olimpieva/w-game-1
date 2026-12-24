@@ -1,0 +1,61 @@
+@use "shared/styles/colors";
+@use "shared/styles/layout";
+@use "shared/styles/pixel-frame";
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  justify-content: center;
+  gap: clamp(5px, layout.unit(8), 10px);
+
+  li {
+    @include pixel-frame.outline;
+
+    --pixel: 2px;
+
+    position: relative;
+    list-style: none;
+    width: var(--swatch-size, clamp(19px, #{layout.unit(32)}, 38px));
+    aspect-ratio: 1;
+    clip-path: var(--outline);
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+    }
+
+    &::before {
+      inset: 0;
+      background: colors.$ink;
+    }
+
+    &::after {
+      @include pixel-frame.outline;
+
+      --pixel: 1px;
+      --shine: linear-gradient(#fff9 0 0);
+
+      inset: 2px;
+      clip-path: var(--outline);
+      background-color: inherit;
+      background-image: var(--shine), var(--shine);
+      background-repeat: no-repeat;
+      background-size:
+        21% 9%,
+        9% 12%;
+      background-position:
+        14% 12%,
+        12% 21%;
+      box-shadow:
+        inset 2px 2px colors.$highlight,
+        inset -2px -3px colors.$shade;
+    }
+  }
+}
+
+@include layout.landscape {
+  .palette {
+    gap: 4px;
+  }
+}

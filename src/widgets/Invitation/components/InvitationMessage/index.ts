@@ -1,0 +1,1 @@
+export { InvitationMessage } from "./InvitationMessage";

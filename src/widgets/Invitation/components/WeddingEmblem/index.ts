@@ -1,0 +1,1 @@
+export { WeddingEmblem } from "./WeddingEmblem";

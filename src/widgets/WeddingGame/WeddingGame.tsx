@@ -1,6 +1,6 @@
 import { PixelButton } from "shared/ui";
 
-import { Controls } from "./components/Controls";
+import { Controls } from "./components";
 import type { useGameLoop } from "./hooks/useGameLoop";
 
 import css from "./WeddingGame.module.scss";

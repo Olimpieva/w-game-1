@@ -1,0 +1,53 @@
+@use "shared/styles/layout";
+
+.emblem {
+  position: relative;
+  width: var(--emblem-width, #{layout.unit(131)});
+}
+
+.wings {
+  margin: auto;
+  width: 78%;
+  animation: hover 2.8s ease-in-out infinite;
+}
+
+.star {
+  width: 11%;
+  position: absolute;
+  top: 46%;
+  left: 0;
+  animation: blink 1.65s ease-in-out infinite alternate;
+
+  &:nth-child(3) {
+    top: -5%;
+    left: 41%;
+    animation-delay: -1s;
+  }
+
+  &:nth-child(4) {
+    left: 89%;
+    animation-delay: -0.5s;
+  }
+}
+
+@keyframes hover {
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes blink {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@include layout.landscape {
+  .emblem {
+    display: none;
+  }
+}

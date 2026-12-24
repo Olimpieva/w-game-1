@@ -1,73 +1,184 @@
 @use "shared/styles/colors";
 @use "shared/styles/layout";
+@use "shared/styles/pixel-frame";
 
 .modal {
   --focus-color: #{colors.$focus};
+  --panel-width: min(91vw, 440px);
+  --emblem-width: clamp(66px, #{layout.unit(115)}, 132px);
 
-  padding: 0;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: var(--top, 0px) 0 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: none;
+  background: transparent;
   color: colors.$ink;
-  width: min(91vw, 385px);
-  max-height: 90vh;
-  max-height: 90dvh;
-  overflow: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
-  border: layout.$xs solid colors.$border;
-  box-shadow: 6px 6px 0 colors.$panelShadow;
-  background: colors.$paper;
+
+  &[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    justify-items: center;
+  }
 
   &::backdrop {
     background: colors.$backdrop;
   }
 }
 
+.screen[open] {
+  grid-template-rows: minmax(0, 1fr) auto;
+
+  &::backdrop {
+    background: rgb(26 11 54 / 8%);
+  }
+
+  .content {
+    align-self: start;
+  }
+}
+
 .content {
-  position: relative;
-  padding: layout.$xl;
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  gap: clamp(8px, layout.unit(16), 20px);
+  width: var(--panel-width);
+  max-height: 100%;
+  min-height: 0;
+  padding-block: clamp(9px, layout.unit(16), 28px) clamp(12px, layout.unit(24), 32px);
 }
 
 .header {
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: layout.$lg;
-  margin-bottom: layout.$lg;
+  align-items: center;
+  flex: none;
+  gap: clamp(6px, layout.unit(12), 16px);
+  color: colors.$paper;
 
-  h2:only-child {
-    padding-inline: layout.$xxl;
-    font-size: clamp(26px, 9vw, 40px);
+  h2 {
+    font-size: clamp(17px, min(5.5vw, 3.2dvh), 25px);
+    line-height: 1.3;
+    text-shadow: 2px 3px colors.$ink;
+
+    &:nth-child(2) {
+      padding: 10px 48px;
+    }
+  }
+
+  .close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: layout.$touchSize;
+    height: layout.$touchSize;
+    color: colors.$ink;
   }
 }
 
-@media (max-width: 360px), (max-height: 600px) {
-  .content {
-    padding: layout.$lg;
-  }
-
-  .header {
-    margin-bottom: layout.$md;
-  }
+.cross {
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  clip-path: path(
+    "M0 0H6V3H9V6H11V3H14V0H20V6H17V9H14V11H17V14H20V20H14V17H11V14H9V17H6V20H0V14H3V11H6V9H3V6H0Z"
+  );
 }
 
-.close {
-  position: absolute;
-  top: layout.$xs;
-  right: layout.$xs;
-  width: layout.$touchSize;
-  height: layout.$touchSize;
+.panel {
+  @include pixel-frame.outline;
+
+  --pixel: 4px;
+
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  padding: var(--pixel);
+  background: colors.$ink;
+  clip-path: var(--outline);
+}
+
+.paper {
+  @include pixel-frame.outline;
+
+  --pixel: 3px;
+
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: colors.$divider transparent;
+  background: colors.$paper;
+  box-shadow: inset 0 0 0 4px colors.$paperEdge;
+  clip-path: var(--outline);
+  padding: clamp(10px, layout.unit(19), 22px) clamp(14px, 4.7vw, 22px);
+}
+
+.footer {
+  --focus-color: #{colors.$focusOnDark};
+
+  width: 100%;
+  height: calc(var(--bar-height, 84px) + var(--safe, 0px));
+  padding-bottom: var(--safe, 0px);
+  background: colors.$night;
   display: grid;
   place-items: center;
-  outline-offset: -3px;
+}
 
-  &::before,
-  &::after {
-    content: "";
-    grid-area: 1 / 1;
-    width: 20px;
-    height: 3px;
-    background: currentColor;
-    transform: rotate(45deg);
+.actions {
+  width: min(92vw, 450px);
+
+  button {
+    flex: 1;
+    height: clamp(50px, 7.6dvh, 65px);
+    font-size: clamp(14px, 4.5vw, 19px);
+
+    &:only-child {
+      font-size: clamp(11px, 3.55vw, 16px);
+      line-height: 1.4;
+    }
+
+    img {
+      height: 1.2em;
+      margin-inline: 0.4em;
+    }
+
+    &:last-child img {
+      transform: scaleX(-1);
+    }
+  }
+}
+
+@media (max-height: 620px) {
+  .modal {
+    --emblem-width: 62px;
   }
 
-  &::after {
-    transform: rotate(-45deg);
+  .content {
+    gap: layout.$sm;
+    padding-block: 8px 12px;
+  }
+
+  .paper {
+    padding-block: 10px;
+  }
+}
+
+@include layout.landscape {
+  .content {
+    padding-block: layout.$sm;
+  }
+
+  .header h2 {
+    padding: 10px 48px;
+    font-size: 17px;
   }
 }
