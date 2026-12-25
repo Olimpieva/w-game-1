@@ -72,8 +72,9 @@ export const loadImages = async () => {
   };
 };
 
-export const loadBackgrounds = async ({ backgrounds }: Images) => {
+export const loadBackgrounds = async ({ backgrounds }: Images, onLoad: (stage: Stage) => void) => {
   for (const stage of laterStages) {
     backgrounds[stage.id] = await load(stage.background);
+    onLoad(stage);
   }
 };

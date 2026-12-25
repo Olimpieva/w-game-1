@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { advance, createPlayer, type Player } from "entities/player";
-import { getStage, stages } from "entities/stage";
+import { getStage, stages, type Stage } from "entities/stage";
 
 import { useMovement } from "./useMovement";
 import { loadBackgrounds, loadImages, type Images } from "../scene/images";
@@ -25,6 +25,7 @@ export const useGameLoop = (paused: boolean) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef(createFrame());
   const ratioRef = useRef(0);
+  const onBackgroundLoadRef = useRef<((stage: Stage) => void) | null>(null);
 
   const [images, setImages] = useState<Images | null>(null);
   const [progress, setProgress] = useState(() => getProgress(createPlayer()));
@@ -39,7 +40,9 @@ export const useGameLoop = (paused: boolean) => {
         if (disposed) return;
 
         setImages(sprites);
-        await loadBackgrounds(sprites);
+        await loadBackgrounds(sprites, stage => {
+          if (!disposed) onBackgroundLoadRef.current?.(stage);
+        });
       })
       .catch(() => {
         if (!disposed) setFailed(true);
@@ -148,6 +151,10 @@ export const useGameLoop = (paused: boolean) => {
 
     const observer = new ResizeObserver(resize);
 
+    onBackgroundLoadRef.current = stage => {
+      if (stage.start < viewEnd) draw();
+    };
+
     motion.addEventListener("change", draw);
     observer.observe(view);
     resize();
@@ -155,6 +162,7 @@ export const useGameLoop = (paused: boolean) => {
     if (!paused) raf = requestAnimationFrame(frame);
 
     return () => {
+      onBackgroundLoadRef.current = null;
       motion.removeEventListener("change", draw);
       observer.disconnect();
       cancelAnimationFrame(raf);

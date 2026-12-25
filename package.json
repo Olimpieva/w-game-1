@@ -43,14 +43,12 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc -p tsconfig.build.json && vite build",
     "preview": "vite preview",
     "test": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "prototype": "tsc && node scripts/prototype.mjs",
-    "ui": "tsc && node scripts/prototype.mjs --ui"
+    "format:check": "prettier --check ."
   },
   "engines": {
     "node": ">=22.12.0"
